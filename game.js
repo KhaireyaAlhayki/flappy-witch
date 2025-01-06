@@ -2,11 +2,45 @@
 const gameContainer = document.getElementById("game-container");
 const bird = document.getElementById("bird");
 const scoreboard = document.getElementById("score");
+const timerDisplay = document.createElement("div");
+
+timerDisplay.id = "timer";
+timerDisplay.style.position = "absolute";
+timerDisplay.style.top = "10px";
+timerDisplay.style.right = "10px";
+timerDisplay.style.color = "black";
+timerDisplay.style.fontSize = "20px";
+timerDisplay.textContent = "60";
+gameContainer.appendChild(timerDisplay);
 
 let birdTop = 250; // Initial bird position
 let gravity = 2; // Gravity effect
 let isGameOver = false;
 let score = 0;
+let timeLeft = 60; // Timer duration in seconds
+
+// Timer countdown
+function startTimer() {
+    const timerInterval = setInterval(() => {
+        if (isGameOver) {
+            clearInterval(timerInterval);
+        } else {
+            timeLeft--;
+            timerDisplay.textContent = timeLeft;
+            if (timeLeft === 0) {
+                clearInterval(timerInterval);
+                checkWinCondition();
+            }
+        }
+    }, 1000); // Decrease time every second
+}
+
+// Check win/loss condition
+function checkWinCondition() {
+    isGameOver = true;
+    alert(`You Win! Your Score: ${score}`);
+    location.reload(); // Reload the game
+}
 
 // Create pipes
 function createPipe() {
@@ -111,6 +145,7 @@ document.addEventListener("keydown", () => {
 
 // Start the game
 function startGame() {
+    startTimer();
     applyGravity();
     setInterval(() => {
         if (!isGameOver) {
