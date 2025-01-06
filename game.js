@@ -58,7 +58,7 @@ function movePipes(pipeTop, pipeBottom) {
             }
 
             // Update score
-            if (pipePosition + 60 < 50) {
+            if (pipePosition === 40) { // Increment score when the pipe passes the bird
                 score++;
                 scoreboard.textContent = score;
             }
