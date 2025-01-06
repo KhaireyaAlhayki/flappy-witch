@@ -55,11 +55,11 @@ function createPipe() {
 
     pipeTop.style.height = pipeHeight + "px";
     pipeTop.style.top = "0";
-    pipeTop.style.left = "400px";
+    pipeTop.style.left = "100%";
 
-    pipeBottom.style.height = 600 - pipeHeight - pipeGap + "px";
+    pipeBottom.style.height = window.innerHeight - pipeHeight - pipeGap + "px";
     pipeBottom.style.bottom = "0";
-    pipeBottom.style.left = "400px";
+    pipeBottom.style.left = "100%";
 
     gameContainer.appendChild(pipeTop);
     gameContainer.appendChild(pipeBottom);
@@ -69,7 +69,7 @@ function createPipe() {
 
 // Move pipes to the left
 function movePipes(pipeTop, pipeBottom) {
-    let pipePosition = 400;
+    let pipePosition = window.innerWidth;
 
     const pipeInterval = setInterval(() => {
         if (isGameOver) {
@@ -85,7 +85,7 @@ function movePipes(pipeTop, pipeBottom) {
             if (pipePosition < 100 && pipePosition > 40) {
                 if (
                     birdTop < pipeTop.offsetHeight ||
-                    birdTop + 30 > 600 - pipeBottom.offsetHeight
+                    birdTop + 30 > window.innerHeight - pipeBottom.offsetHeight
                 ) {
                     gameOver();
                 }
@@ -107,6 +107,53 @@ function movePipes(pipeTop, pipeBottom) {
     }, 16); // ~60 FPS
 }
 
+// Create flying rockets
+function createRocket() {
+    const rocket = document.createElement("div");
+    rocket.classList.add("flying-object");
+
+    // Position rockets off-screen on the right side
+    const rocketPositionY = Math.floor(Math.random() * window.innerHeight); // Random vertical position
+    rocket.style.left = `${window.innerWidth}px`; // Start off-screen on the right
+    rocket.style.top = `${rocketPositionY}px`;
+
+    gameContainer.appendChild(rocket);
+
+    moveRocket(rocket);
+}
+
+// Move rockets from right to left
+function moveRocket(rocket) {
+    let rocketPositionX = window.innerWidth; // Start from the right side of the screen
+
+    const rocketInterval = setInterval(() => {
+        if (isGameOver) {
+            clearInterval(rocketInterval);
+            rocket.remove();
+        } else {
+            rocketPositionX -= 6; // Speed of rockets (moving left)
+
+            rocket.style.left = `${rocketPositionX}px`;
+
+            // Check for collision with the bird
+            if (
+                rocketPositionX <= 80 && 
+                rocketPositionX >= 50 && // Check if the rocket intersects the bird's horizontal position
+                parseInt(rocket.style.top) + 30 >= birdTop &&
+                parseInt(rocket.style.top) <= birdTop + 30
+            ) {
+                gameOver();
+            }
+
+            // Remove rocket if off-screen (when it moves past the screen)
+            if (rocketPositionX < -30) {
+                clearInterval(rocketInterval);
+                rocket.remove();
+            }
+        }
+    }, 16); // ~60 FPS
+}
+
 // Apply gravity
 function applyGravity() {
     const gravityInterval = setInterval(() => {
@@ -117,7 +164,7 @@ function applyGravity() {
             bird.style.top = `${birdTop}px`;
 
             // Check if bird hits the ground or flies out of bounds
-            if (birdTop >= 570 || birdTop <= 0) {
+            if (birdTop >= window.innerHeight - 30 || birdTop <= 0) {
                 gameOver();
             }
         }
@@ -147,11 +194,26 @@ document.addEventListener("keydown", () => {
 function startGame() {
     startTimer();
     applyGravity();
-    setInterval(() => {
+
+    // Generate multiple rockets from right to left
+    let rocketInterval = setInterval(() => {
         if (!isGameOver) {
-            createPipe();
+            createRocket(); // Create new rockets every 1 second
+            createRocket(); // Add another rocket immediately after the first
+            createRocket(); // Add a third rocket
+        }
+    }, 1000); // Generate rockets every second (adjust to suit the speed)
+
+    let pipeInterval = setInterval(() => {
+        if (!isGameOver) {
+            createPipe(); // Generate pipes every 2 seconds
         }
     }, 2000); // Generate pipes every 2 seconds
+
+    // Stop rockets after pipes start appearing
+    setTimeout(() => {
+        clearInterval(rocketInterval); // Stop rocket creation when pipes start
+    }, 2000); // Stop rockets after 2 seconds (when pipes start to appear)
 }
 
 startGame();
