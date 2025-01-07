@@ -16,6 +16,46 @@ let gravity = 2; // Gravity effect
 let isGameOver = false;
 let score = 0;
 let timeLeft = 60; // Timer duration in seconds
+
+// Add Mansion Element
+const mansion = document.createElement("div");
+mansion.id = "mansion";
+mansion.style.position = "absolute";
+mansion.style.width = "600px";
+mansion.style.height = "500px";
+mansion.style.backgroundImage = "url('./mansionh.png')"; // Replace with mansion image URL
+mansion.style.backgroundSize = "cover";
+mansion.style.left = "100px"; // Behind the bird
+mansion.style.top = "50px"; // Vertically aligned with the bird
+gameContainer.appendChild(mansion);
+
+// Position the bird after the mansion
+bird.style.position = "absolute";
+bird.style.left = "700px"; // Position the bird to the right of the mansion
+bird.style.top = `${birdTop}px`; // Maintain the initial vertical position
+
+
+// Move the Mansion Out of View
+function escapeMansion() {
+    let mansionPosition = 100;
+    const mansionInterval = setInterval(() => {
+        if (isGameOver) {
+            clearInterval(mansionInterval);
+            mansion.remove();
+        } else {
+            mansionPosition -= 4; // Speed of mansion movement
+            mansion.style.left = `${mansionPosition}px`;
+
+            // Remove mansion when out of view
+            if (mansionPosition < -600) {
+                clearInterval(mansionInterval);
+                mansion.remove();
+                startBatsPhase();
+            }
+        }
+    }, 16); // ~60 FPS
+}
+
 // Timer countdown
 function startTimer() {
     const timerInterval = setInterval(() => {
@@ -163,6 +203,8 @@ document.addEventListener("keydown", () => {
 function startGame() {
     startTimer();
     applyGravity();
+    escapeMansion();
+
     // Generate multiple rockets from right to left
     let rocketInterval = setInterval(() => {
         if (!isGameOver) {
@@ -171,7 +213,6 @@ function startGame() {
             setTimeout(createRocket, 900);
             setTimeout(createRocket, 1000);
             setTimeout(createRocket, 1300);
-
         }
     }, 1000); // Generate rockets every second (adjust to suit the speed)
     let pipeInterval = setInterval(() => {
