@@ -16,26 +16,55 @@ body {
     height: 100vh;
     border: 2px solid #000;
     background-color: #fff;
+    background-image: url('https://www.pixelstalk.net/wp-content/uploads/image10/An-image-of-a-wormhole-opening-in-Space-4K-background-with-stars-and-galaxies-visible-through-it.jpg'); /* Add your image path here */
+    background-size: cover; /* Ensure the image covers the entire container */
+    background-position: center; /* Center the image */
     overflow: hidden;
 }
 
 #bird {
     position: absolute;
-    width: 30px;
-    height: 30px;
-    background-color: yellow;
-    border-radius: 50%;
+    width: 170px;  /* Set the width of the bird */
+    height: 170px; /* Set the height of the bird */
+    background-image: url('witch1.png'); /* Set the bird image */
+    background-size: cover; /* Ensure the image covers the entire div */
+    background-position: center; /* Center the image inside the div */
     top: 50%;
     left: 50px;
     transform: translateY(-50%);
 }
 
+
 .pipe {
     position: absolute;
-    width: 60px;
-    background-color: green;
+    width: 80px; /* Increased width for a more substantial look */
+    background: linear-gradient(to bottom, #060706, #050605); 
+    border: 2px solid #150134; 
+    border-radius: 10px; /* Rounded edges for a polished appearance */
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3); /* Add a subtle shadow for depth */
     bottom: 0;
+    z-index: 5; /* Keep pipes behind other elements */
+
+    /* Add shimmer effect */
+    background-size: 200% 200%; /* Scale the gradient for animation */
+    animation: shimmer 2s infinite linear;
 }
+
+/* Keyframes for shimmer effect */
+@keyframes shimmer {
+    0% {
+        background-position: 0% 50%;
+    }
+    100% {
+        background-position: 100% 50%;
+    }
+}
+
+/* Specific styling for top pipes */
+.pipe-top {
+    transform: rotate(180deg); /* Flip top pipes */
+}
+
 
 #scoreboard {
     position: absolute;
@@ -46,12 +75,13 @@ body {
     font-weight: bold;
 }
 
-/* Flying objects style */
 .flying-object {
     position: absolute;
-    width: 30px;
-    height: 30px;
-    background-color: red;
-    border-radius: 50%;
-    z-index: 10; /* Ensure rockets are on top of pipes */
+    width: 50px; /* Adjust to match your image dimensions */
+    height: 50px; /* Adjust to match your image dimensions */
+    background-image: url('bat.png'); /* Replace with the actual path to your rocket image */
+    background-size: contain; /* Ensure the image fits within the div */
+    background-repeat: no-repeat; /* Prevent repetition of the image */
+    background-position: center; /* Center the image within the div */
+    z-index: 10; /* Ensure it appears above other elements */
 }
