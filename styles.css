@@ -26,7 +26,7 @@ body {
     position: absolute;
     width: 170px;  /* Set the width of the bird */
     height: 170px; /* Set the height of the bird */
-    background-image: url('witch1.png'); /* Set the bird image */
+    background-image: url('pictures/witch1.png'); /* Set the bird image */
     background-size: cover; /* Ensure the image covers the entire div */
     background-position: center; /* Center the image inside the div */
     top: 50%;
@@ -79,7 +79,7 @@ body {
     position: absolute;
     width: 50px; /* Adjust to match your image dimensions */
     height: 50px; /* Adjust to match your image dimensions */
-    background-image: url('bat.png'); /* Replace with the actual path to your rocket image */
+    background-image: url('pictures/bat.png'); /* Replace with the actual path to your rocket image */
     background-size: contain; /* Ensure the image fits within the div */
     background-repeat: no-repeat; /* Prevent repetition of the image */
     background-position: center; /* Center the image within the div */
