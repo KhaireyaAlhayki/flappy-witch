@@ -216,4 +216,49 @@ function startGame() {
     }, 2000); // Stop rockets after 2 seconds (when pipes start to appear)
 }
 
+// Add lives UI
+const livesContainer = document.createElement("div");
+livesContainer.id = "lives-container";
+livesContainer.style.position = "absolute";
+livesContainer.style.top = "50px"; // Below the score
+livesContainer.style.left = "2px";
+livesContainer.style.display = "flex";
+livesContainer.style.gap = "5px"; // Space between hearts
+gameContainer.appendChild(livesContainer);
+
+// Add two hearts to represent lives
+function updateLivesUI(lives) {
+    livesContainer.innerHTML = ""; // Clear previous hearts
+    for (let i = 0; i < lives; i++) {
+        const heart = document.createElement("div");
+        heart.style.width = "40px";
+        heart.style.height = "40px";
+        heart.style.backgroundImage = "url('./lifeHearts.png')"; // URL of heart icon
+        heart.style.backgroundSize = "cover";
+        livesContainer.appendChild(heart);
+    }
+}
+
+// Variables for lives
+let lives = 2; // Player starts with two lives
+updateLivesUI(lives);
+
+// Modify gameOver function to account for lives
+function gameOver() {
+    if (lives > 1) {
+        // Lose a life and reset bird position
+        lives--;
+        updateLivesUI(lives);
+        birdTop = 250; // Reset bird position to the starting point
+        bird.style.top = `${birdTop}px`;
+        alert("You lost a life! Be careful!");
+    } else {
+        // End the game if no lives are left
+        isGameOver = true;
+        alert(`Game Over! Your Score: ${score}`);
+        location.reload(); // Reload the game
+    }
+}
+
+
 startGame();
