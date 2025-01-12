@@ -5,56 +5,19 @@ const scoreboard = document.getElementById("score");
 const timerDisplay = document.createElement("div");
 timerDisplay.id = "timer";
 timerDisplay.style.position = "absolute";
-timerDisplay.style.top = "10px";
-timerDisplay.style.right = "10px";
+timerDisplay.style.top = "100px"; // Positioned below the hearts
+timerDisplay.style.left = "10px"; // Align to the left
 timerDisplay.style.color = "black";
 timerDisplay.style.fontSize = "20px";
-timerDisplay.textContent = "60";
+timerDisplay.style.fontWeight = "bold";
+timerDisplay.textContent = "60"; // Initial timer value
 gameContainer.appendChild(timerDisplay);
+
 let birdTop = 250; // Initial bird position
 let gravity = 2; // Gravity effect
 let isGameOver = false;
 let score = 0;
 let timeLeft = 60; // Timer duration in seconds
-
-// Add Mansion Element
-const mansion = document.createElement("div");
-mansion.id = "mansion";
-mansion.style.position = "absolute";
-mansion.style.width = "600px";
-mansion.style.height = "500px";
-mansion.style.backgroundImage = "url('./mansionh.png')"; // Replace with mansion image URL
-mansion.style.backgroundSize = "cover";
-mansion.style.left = "100px"; // Behind the bird
-mansion.style.top = "50px"; // Vertically aligned with the bird
-gameContainer.appendChild(mansion);
-
-// Position the bird after the mansion
-bird.style.position = "absolute";
-bird.style.left = "700px"; // Position the bird to the right of the mansion
-bird.style.top = `${birdTop}px`; // Maintain the initial vertical position
-
-
-// Move the Mansion Out of View
-function escapeMansion() {
-    let mansionPosition = 100;
-    const mansionInterval = setInterval(() => {
-        if (isGameOver) {
-            clearInterval(mansionInterval);
-            mansion.remove();
-        } else {
-            mansionPosition -= 4; // Speed of mansion movement
-            mansion.style.left = `${mansionPosition}px`;
-
-            // Remove mansion when out of view
-            if (mansionPosition < -600) {
-                clearInterval(mansionInterval);
-                mansion.remove();
-                startBatsPhase();
-            }
-        }
-    }, 16); // ~60 FPS
-}
 
 // Timer countdown
 function startTimer() {
@@ -71,13 +34,14 @@ function startTimer() {
         }
     }, 1000); // Decrease time every second
 }
+
 // Check win/loss condition
 function checkWinCondition() {
     isGameOver = true;
     alert(`You Win! Your Score: ${score}`);
     location.reload(); // Reload the game
 }
-// Create pipes
+
 function createPipe() {
     const pipeTop = document.createElement("div");
     const pipeBottom = document.createElement("div");
@@ -95,6 +59,7 @@ function createPipe() {
     gameContainer.appendChild(pipeBottom);
     movePipes(pipeTop, pipeBottom);
 }
+
 // Move pipes to the left
 function movePipes(pipeTop, pipeBottom) {
     let pipePosition = window.innerWidth;
@@ -130,6 +95,7 @@ function movePipes(pipeTop, pipeBottom) {
         }
     }, 16); // ~60 FPS
 }
+
 // Create flying rockets
 function createRocket() {
     const rocket = document.createElement("div");
@@ -141,6 +107,7 @@ function createRocket() {
     gameContainer.appendChild(rocket);
     moveRocket(rocket);
 }
+
 // Move rockets from right to left
 function moveRocket(rocket) {
     let rocketPositionX = window.innerWidth; // Start from the right side of the screen
@@ -168,6 +135,7 @@ function moveRocket(rocket) {
         }
     }, 16); // ~60 FPS
 }
+
 // Apply gravity
 function applyGravity() {
     const gravityInterval = setInterval(() => {
@@ -183,28 +151,35 @@ function applyGravity() {
         }
     }, 16); // ~60 FPS
 }
+
 // Make the bird jump
 function flap() {
     birdTop -= 40; // Jump height
 }
+
 // End the game
 function gameOver() {
     isGameOver = true;
     alert(`Game Over! Your Score: ${score}`);
     location.reload(); // Reload the game
 }
+
 // Event listeners for user input
-document.addEventListener("keydown", () => {
+document.addEventListener("keydown", (event) => {
     if (!isGameOver) {
-        flap();
+        // Check for ArrowUp, W, w, or Tab keys
+        if (event.key === "ArrowUp" || event.key === "w" || event.key === "W" || event.key === " ") {
+            event.preventDefault();
+            flap(); // Bird moves when any of the listed keys are pressed
+        }
     }
 });
+
+
 // Start the game
 function startGame() {
     startTimer();
     applyGravity();
-    escapeMansion();
-
     // Generate multiple rockets from right to left
     let rocketInterval = setInterval(() => {
         if (!isGameOver) {
@@ -215,16 +190,19 @@ function startGame() {
             setTimeout(createRocket, 1300);
         }
     }, 1000); // Generate rockets every second (adjust to suit the speed)
+    
     let pipeInterval = setInterval(() => {
         if (!isGameOver) {
             createPipe(); // Generate pipes every 2 seconds
         }
-    }, 2000); // Generate pipes every 2 seconds
+    }, 2700); // Generate pipes every 2 seconds
+    
     // Stop rockets after pipes start appearing
     setTimeout(() => {
         clearInterval(rocketInterval); // Stop rocket creation when pipes start
     }, 2000); // Stop rockets after 2 seconds (when pipes start to appear)
 }
+
 // Add lives UI
 const livesContainer = document.createElement("div");
 livesContainer.id = "lives-container";
@@ -234,6 +212,7 @@ livesContainer.style.left = "2px";
 livesContainer.style.display = "flex";
 livesContainer.style.gap = "5px"; // Space between hearts
 gameContainer.appendChild(livesContainer);
+
 // Add two hearts to represent lives
 function updateLivesUI(lives) {
     livesContainer.innerHTML = ""; // Clear previous hearts
@@ -246,9 +225,11 @@ function updateLivesUI(lives) {
         livesContainer.appendChild(heart);
     }
 }
+
 // Variables for lives
 let lives = 2; // Player starts with two lives
 updateLivesUI(lives);
+
 // Modify gameOver function to account for lives
 function gameOver() {
     if (lives > 1) {
@@ -265,4 +246,5 @@ function gameOver() {
         location.reload(); // Reload the game
     }
 }
+
 startGame();
