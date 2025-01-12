@@ -2,7 +2,6 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background-color: #70c5ce;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -10,13 +9,23 @@ body {
     overflow: hidden;
 }
 
+#timer {
+    position: absolute;
+    top: 100px; /* Adjusted placement below hearts */
+    left: 10px;
+    font-size: 20px;
+    font-weight: bold;
+    color: black;
+}
+
+
 #game-container {
     position: relative;
     width: 100vw;
     height: 100vh;
     border: 2px solid #000;
     background-color: #fff;
-    background-image: url('https://www.pixelstalk.net/wp-content/uploads/image10/An-image-of-a-wormhole-opening-in-Space-4K-background-with-stars-and-galaxies-visible-through-it.jpg'); /* Add your image path here */
+    background-image: url('https://wallpaperaccess.com/full/8351321.gif'); /* Add your image path here */
     background-size: cover; /* Ensure the image covers the entire container */
     background-position: center; /* Center the image */
     overflow: hidden;
@@ -44,12 +53,10 @@ body {
     box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3); /* Add a subtle shadow for depth */
     bottom: 0;
     z-index: 5; /* Keep pipes behind other elements */
-
     /* Add shimmer effect */
     background-size: 200% 200%; /* Scale the gradient for animation */
     animation: shimmer 2s infinite linear;
 }
-
 /* Keyframes for shimmer effect */
 @keyframes shimmer {
     0% {
@@ -59,11 +66,12 @@ body {
         background-position: 100% 50%;
     }
 }
-
 /* Specific styling for top pipes */
 .pipe-top {
     transform: rotate(180deg); /* Flip top pipes */
 }
+
+
 
 
 #scoreboard {
@@ -85,3 +93,7 @@ body {
     background-position: center; /* Center the image within the div */
     z-index: 10; /* Ensure it appears above other elements */
 }
+
+
+
+
