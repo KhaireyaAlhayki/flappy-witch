@@ -19,6 +19,9 @@ let score = 0;
 let timeLeft = 60; // Timer duration in seconds
 let isPaused = false; // Tracks whether the game is paused
 
+
+
+
 function togglePause() {
     isPaused = !isPaused; // Toggle the pause state
 
@@ -34,6 +37,7 @@ document.addEventListener("keydown", (event) => {
         togglePause();
     }
 });
+
 
 const pauseOverlay = document.createElement("div");
 pauseOverlay.id = "pause-overlay";
@@ -119,12 +123,14 @@ function createPipe() {
 // Move pipes to the left
 function movePipes(pipeTop, pipeBottom) {
     let pipePosition = window.innerWidth;
-    const pipeInterval = setInterval(() => {
+
+    function animate() {
         if (isGameOver) {
-            clearInterval(pipeInterval);
             pipeTop.remove();
             pipeBottom.remove();
-        } else if (!isPaused) {
+            return;
+        }
+        if (!isPaused) {
             pipePosition -= 2; // Speed of pipes
             pipeTop.style.left = `${pipePosition}px`;
             pipeBottom.style.left = `${pipePosition}px`;
@@ -146,12 +152,15 @@ function movePipes(pipeTop, pipeBottom) {
                 scoreboard.textContent = score;
             }
             if (pipePosition < -60) {
-                clearInterval(pipeInterval);
                 pipeTop.remove();
                 pipeBottom.remove();
+                return; // Exit if pipes are off-screen
             }
         }
-    }, 16); // ~60 FPS
+        requestAnimationFrame(animate); // Call the next frame
+    }
+
+    animate(); // Start the animation
 }
 
 
@@ -169,21 +178,22 @@ function createRocket() {
     moveRocket(rocket);
 }
 // Move rockets from right to left
-// Modify rocket collision logic
 function moveRocket(rocket) {
-    let rocketPositionX = window.innerWidth; // Start from the right side of the screen
-    const rocketInterval = setInterval(() => {
+    let rocketPositionX = window.innerWidth;
+
+    function animate() {
         if (isGameOver) {
-            clearInterval(rocketInterval);
             rocket.remove();
-        } else if (!isPaused) {
-            rocketPositionX -= 6; // Speed of rockets (moving left)
+            return;
+        }
+        if (!isPaused) {
+            rocketPositionX -= 6; // Speed of rockets
             rocket.style.left = `${rocketPositionX}px`;
 
             // Check for collision with the bird
             if (
                 rocketPositionX <= 80 && 
-                rocketPositionX >= 50 && // Check if the rocket intersects the bird's horizontal position
+                rocketPositionX >= 50 && 
                 parseInt(rocket.style.top) + 30 >= birdTop &&
                 parseInt(rocket.style.top) <= birdTop + 30
             ) {
@@ -198,19 +208,21 @@ function moveRocket(rocket) {
 
             // Remove rocket if off-screen
             if (rocketPositionX < -30) {
-                clearInterval(rocketInterval);
                 rocket.remove();
+                return;
             }
         }
-    }, 16); // ~60 FPS
+        requestAnimationFrame(animate); // Call the next frame
+    }
+
+    animate(); // Start the animation
 }
 
 // Apply gravity
 function applyGravity() {
-    const gravityInterval = setInterval(() => {
-        if (isGameOver) {
-            clearInterval(gravityInterval);
-        } else if (!isPaused) {
+    function animate() {
+        if (isGameOver) return;
+        if (!isPaused) {
             birdTop += gravity;
             bird.style.top = `${birdTop}px`;
 
@@ -219,9 +231,11 @@ function applyGravity() {
                 gameOver();
             }
         }
-    }, 16); // ~60 FPS
-}
+        requestAnimationFrame(animate); // Call the next frame
+    }
 
+    animate(); // Start the animation
+}
 // Make the bird jump
 function flap() {
     birdTop -= 40; // Jump height
@@ -321,7 +335,7 @@ function gameOver() {
         updateLivesUI(lives);
         birdTop = 250; // Reset bird position to the starting point
         bird.style.top = `${birdTop}px`;
-        alert("You lost a life! Be careful!");
+        //alert("You lost a life! Be careful!");
     } else {
         // End the game if no lives are left
         isGameOver = true;
