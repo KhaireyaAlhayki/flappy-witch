@@ -1,3 +1,42 @@
+// Create custom alert elements
+const customAlert = document.createElement("div");
+customAlert.id = "custom-alert";
+
+const alertContent = document.createElement("div");
+alertContent.id = "alert-content";
+
+// Create text container for the alert
+const alertText = document.createElement("p");
+alertText.id = "alert-text";
+alertText.style.margin = "0"; // Remove default margin
+alertContent.appendChild(alertText);
+
+// Create restart button for the alert
+const alertRestartButton = document.createElement("button");
+alertRestartButton.textContent = "Restart";
+alertRestartButton.style.marginTop = "20px";
+alertRestartButton.style.padding = "10px 20px";
+alertRestartButton.style.backgroundColor = "white";
+alertRestartButton.style.color = "black";
+alertRestartButton.style.border = "none";
+alertRestartButton.style.borderRadius = "5px";
+alertRestartButton.style.cursor = "pointer";
+alertRestartButton.style.fontWeight = "bold";
+alertRestartButton.addEventListener("click", () => {
+    location.reload(); // Reload the game
+});
+alertContent.appendChild(alertRestartButton);
+
+customAlert.appendChild(alertContent);
+document.body.appendChild(customAlert);
+
+// Function to show the custom alert
+function showCustomAlert(message) {
+    alertText.textContent = message; // Set the alert message
+    customAlert.style.display = "flex"; // Show the alert
+}
+
+
 // Select game elements
 const gameContainer = document.getElementById("game-container");
 const bird = document.getElementById("bird");
@@ -7,11 +46,13 @@ timerDisplay.id = "timer";
 timerDisplay.style.position = "absolute";
 timerDisplay.style.top = "100px"; // Positioned below the hearts
 timerDisplay.style.left = "10px"; // Align to the left
-timerDisplay.style.color = "black";
+timerDisplay.style.color = "white";
 timerDisplay.style.fontSize = "20px";
 timerDisplay.style.fontWeight = "bold";
 timerDisplay.textContent = "60"; // Initial timer value
 gameContainer.appendChild(timerDisplay);
+
+
 let birdTop = 250; // Initial bird position
 let gravity = 2; // Gravity effect
 let isGameOver = false;
@@ -79,8 +120,7 @@ function startTimer() {
 // Check win/loss condition
 function checkWinCondition() {
     isGameOver = true;
-    alert(`You Win! Your Score: ${score}`);
-    location.reload(); // Reload the game
+    showCustomAlert(`You Win! Your Score: ${score}`);
 }
 
 // Variable to control horizontal gap between pipes
@@ -306,7 +346,7 @@ function updateLivesUI(lives) {
     }
 }
 // Variables for lives
-let lives = 4; // Player starts with two lives
+let lives = 3; // Player starts with two lives
 updateLivesUI(lives);
 
 let collisionCooldown = false; // Tracks if the bird is in a collision cooldown period
@@ -339,8 +379,7 @@ function gameOver() {
     } else {
         // End the game if no lives are left
         isGameOver = true;
-        alert(`Game Over! Your Score: ${score}`);
-        location.reload(); // Reload the game
+        showCustomAlert(`Game Over! Your Score: ${score}`);
     }
 }
 startGame();
