@@ -48,10 +48,10 @@ const scoreboard = document.getElementById("score");
 const timerDisplay = document.createElement("div");
 timerDisplay.id = "timer";
 timerDisplay.style.position = "absolute";
-timerDisplay.style.top = "100px"; // Positioned below the hearts
+timerDisplay.style.top = "120px"; // Positioned below the hearts
 timerDisplay.style.left = "10px"; // Align to the left
 timerDisplay.style.color = "white";
-timerDisplay.style.fontSize = "20px";
+timerDisplay.style.fontSize = "30px";
 timerDisplay.style.fontWeight = "bold";
 timerDisplay.textContent = "60"; // Initial timer value
 gameContainer.appendChild(timerDisplay);
@@ -311,10 +311,11 @@ function startGame() {
 const livesContainer = document.createElement("div");
 livesContainer.id = "lives-container";
 livesContainer.style.position = "absolute";
-livesContainer.style.top = "50px"; // Below the score
+livesContainer.style.top = "15px"; // Below the score
 livesContainer.style.left = "2px";
 livesContainer.style.display = "flex";
 livesContainer.style.gap = "5px"; // Space between hearts
+livesContainer.style.zIndex = '9999';
 gameContainer.appendChild(livesContainer);
 // Add two hearts to represent lives
 function updateLivesUI(lives) {
@@ -322,8 +323,8 @@ function updateLivesUI(lives) {
     for (let i = 0; i < lives; i++) {
         const heart = document.createElement("div");
         heart.style.width = "40px";
-        heart.style.height = "50px";
-        heart.style.backgroundImage = "url('pictures/white_potion.png')"; // URL of heart icon
+        heart.style.height = "40px";
+        heart.style.backgroundImage = "url('pictures/po.gif')"; // URL of heart icon
         heart.style.backgroundSize = "cover";
         livesContainer.appendChild(heart);
     }
@@ -355,6 +356,6 @@ function gameOver() {
     } else {
         // End the game if no lives are left
         isGameOver = true;
-        showCustomAlert(`Game Over! Your Score: ${score}`);
+        showCustomAlert(`Game Over!Your Score: ${score}`);
     }
 }
