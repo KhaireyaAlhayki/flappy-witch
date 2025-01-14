@@ -1,16 +1,13 @@
 // Create custom alert elements
 const customAlert = document.createElement("div");
 customAlert.id = "custom-alert";
-
 const alertContent = document.createElement("div");
 alertContent.id = "alert-content";
-
 // Create text container for the alert
 const alertText = document.createElement("p");
 alertText.id = "alert-text";
 alertText.style.margin = "0"; // Remove default margin
 alertContent.appendChild(alertText);
-
 // Create restart button for the alert
 const alertRestartButton = document.createElement("button");
 alertRestartButton.textContent = "Restart";
@@ -23,20 +20,27 @@ alertRestartButton.style.borderRadius = "5px";
 alertRestartButton.style.cursor = "pointer";
 alertRestartButton.style.fontWeight = "bold";
 alertRestartButton.addEventListener("click", () => {
-    location.reload(); // Reload the game
+    // location.reload(); // Reload the game
+    // Reset variables and game state before starting again
+    isGameOver = false;
+    score = 0;
+    lives = 3;
+    birdTop = 250;
+    timeLeft = 60;
+    scoreboard.textContent = score;
+    timerDisplay.textContent = timeLeft;
+    gameContainer.style.display = "block"; // Ensure game is visible
+    customAlert.style.display = "none"; // Hide restart message
+    startGame(); // Restart the game logic
 });
 alertContent.appendChild(alertRestartButton);
-
 customAlert.appendChild(alertContent);
 document.body.appendChild(customAlert);
-
 // Function to show the custom alert
 function showCustomAlert(message) {
     alertText.textContent = message; // Set the alert message
     customAlert.style.display = "flex"; // Show the alert
 }
-
-
 // Select game elements
 const gameContainer = document.getElementById("game-container");
 const bird = document.getElementById("bird");
@@ -51,21 +55,14 @@ timerDisplay.style.fontSize = "20px";
 timerDisplay.style.fontWeight = "bold";
 timerDisplay.textContent = "60"; // Initial timer value
 gameContainer.appendChild(timerDisplay);
-
-
 let birdTop = 250; // Initial bird position
 let gravity = 2; // Gravity effect
 let isGameOver = false;
 let score = 0;
 let timeLeft = 60; // Timer duration in seconds
 let isPaused = false; // Tracks whether the game is paused
-
-
-
-
 function togglePause() {
     isPaused = !isPaused; // Toggle the pause state
-
     // Display pause feedback
     if (isPaused) {
         pauseOverlay.style.display = "flex"; // Show pause overlay
@@ -78,8 +75,6 @@ document.addEventListener("keydown", (event) => {
         togglePause();
     }
 });
-
-
 const pauseOverlay = document.createElement("div");
 pauseOverlay.id = "pause-overlay";
 pauseOverlay.style.position = "absolute";
@@ -98,9 +93,6 @@ pauseOverlay.style.zIndex = "9999";
 pauseOverlay.style.display = "none"; // Initially hidden
 pauseOverlay.textContent = "Paused";
 gameContainer.appendChild(pauseOverlay);
-
-
-
 // Timer countdown
 function startTimer() {
     const timerInterval = setInterval(() => {
@@ -116,54 +108,41 @@ function startTimer() {
         }
     }, 1000); // Decrease time every second
 }
-
 // Check win/loss condition
 function checkWinCondition() {
     isGameOver = true;
     showCustomAlert(`You Win! Your Score: ${score}`);
 }
-
 // Variable to control horizontal gap between pipes
 const pipeHorizontalGap = 300; // Adjust this value as needed for consistent spacing
 let lastPipeX = window.innerWidth; // Start pipes off-screen
-
 let pipeID = 0; // Unique identifier for each pipe pair
-
 function createPipe() {
     const pipeTop = document.createElement("div");
     const pipeBottom = document.createElement("div");
     pipeTop.classList.add("pipe");
     pipeBottom.classList.add("pipe");
-
     const pipeGap = 170;
     const pipeHeight = Math.floor(Math.random() * 200) + 100;
-
     pipeTop.style.height = pipeHeight + "px";
     pipeTop.style.top = "0";
     pipeTop.style.left = `${lastPipeX}px`; // Use tracked position
-
     pipeBottom.style.height = window.innerHeight - pipeHeight - pipeGap + "px";
     pipeBottom.style.bottom = "0";
     pipeBottom.style.left = `${lastPipeX}px`;
-
     // Assign unique IDs to the pipes
     pipeTop.setAttribute("data-pipe-id", pipeID);
     pipeBottom.setAttribute("data-pipe-id", pipeID);
     pipeID++; // Increment pipe ID
-
     gameContainer.appendChild(pipeTop);
     gameContainer.appendChild(pipeBottom);
-
      // Update the position of the next pipe
      lastPipeX += pipeHorizontalGap;
-
     movePipes(pipeTop, pipeBottom);
 }
-
 // Move pipes to the left
 function movePipes(pipeTop, pipeBottom) {
     let pipePosition = window.innerWidth;
-
     function animate() {
         if (isGameOver) {
             pipeTop.remove();
@@ -174,7 +153,6 @@ function movePipes(pipeTop, pipeBottom) {
             pipePosition -= 2; // Speed of pipes
             pipeTop.style.left = `${pipePosition}px`;
             pipeBottom.style.left = `${pipePosition}px`;
-
             // Collision detection
             if (pipePosition < 100 && pipePosition > 40) {
                 if (
@@ -185,7 +163,6 @@ function movePipes(pipeTop, pipeBottom) {
                     handleCollision(collidedPipeID); // Handle collision
                 }
             }
-
             // Increment score and remove pipes if off-screen
             if (pipePosition === 40) {
                 score++;
@@ -199,12 +176,8 @@ function movePipes(pipeTop, pipeBottom) {
         }
         requestAnimationFrame(animate); // Call the next frame
     }
-
     animate(); // Start the animation
 }
-
-
-
 // Create flying rockets
 function createRocket() {
     if (isPaused) return; // Prevent rocket creation when paused
@@ -220,7 +193,6 @@ function createRocket() {
 // Move rockets from right to left
 function moveRocket(rocket) {
     let rocketPositionX = window.innerWidth;
-
     function animate() {
         if (isGameOver) {
             rocket.remove();
@@ -229,7 +201,6 @@ function moveRocket(rocket) {
         if (!isPaused) {
             rocketPositionX -= 6; // Speed of rockets
             rocket.style.left = `${rocketPositionX}px`;
-
             // Check for collision with the bird
             if (
                 rocketPositionX <= 80 && 
@@ -245,7 +216,6 @@ function moveRocket(rocket) {
                     gameOver();
                 }
             }
-
             // Remove rocket if off-screen
             if (rocketPositionX < -30) {
                 rocket.remove();
@@ -254,9 +224,25 @@ function moveRocket(rocket) {
         }
         requestAnimationFrame(animate); // Call the next frame
     }
-
     animate(); // Start the animation
 }
+
+const startButton = document.getElementById('start-button');
+const startScreen = document.getElementById('start-screen');
+
+// When the start button is clicked, hide the start screen and show the game
+startButton.addEventListener('click', () => {
+  startScreen.style.opacity = 0;
+  gameContainer.style.display = 'block';
+  gameContainer.style.opacity = 1;
+
+  setTimeout(() => {
+    startScreen.style.display = 'none'; // Hide start screen completely after transition
+    startGame(); // Start the game only when the button is clicked
+  }, 500); // Duration of the fade-out transition
+});
+
+
 
 // Apply gravity
 function applyGravity() {
@@ -265,7 +251,6 @@ function applyGravity() {
         if (!isPaused) {
             birdTop += gravity;
             bird.style.top = `${birdTop}px`;
-
             // Check if bird hits the ground or flies out of bounds
             if (birdTop >= window.innerHeight - 30 || birdTop <= 0) {
                 gameOver();
@@ -273,7 +258,6 @@ function applyGravity() {
         }
         requestAnimationFrame(animate); // Call the next frame
     }
-
     animate(); // Start the animation
 }
 // Make the bird jump
@@ -286,7 +270,6 @@ function flap() {
 //     alert(`Game Over! Your Score: ${score}`);
 //     location.reload(); // Reload the game
 // }
-
 // Event listeners for user input
 document.addEventListener("keydown", (event) => {
     if (!isGameOver) {
@@ -297,6 +280,7 @@ document.addEventListener("keydown", (event) => {
         }
     }
 });
+
 // Start the game
 function startGame() {
     startTimer();
@@ -323,7 +307,6 @@ function startGame() {
         clearInterval(rocketInterval); // Stop rocket creation when pipes start
     }, 2000); // Stop rockets after 2 seconds (when pipes start to appear)
 }
-
 // Add lives UI
 const livesContainer = document.createElement("div");
 livesContainer.id = "lives-container";
@@ -339,8 +322,8 @@ function updateLivesUI(lives) {
     for (let i = 0; i < lives; i++) {
         const heart = document.createElement("div");
         heart.style.width = "40px";
-        heart.style.height = "40px";
-        heart.style.backgroundImage = "url('./lifeHearts.png')"; // URL of heart icon
+        heart.style.height = "50px";
+        heart.style.backgroundImage = "url('pictures/white_potion.png')"; // URL of heart icon
         heart.style.backgroundSize = "cover";
         livesContainer.appendChild(heart);
     }
@@ -348,25 +331,18 @@ function updateLivesUI(lives) {
 // Variables for lives
 let lives = 3; // Player starts with two lives
 updateLivesUI(lives);
-
 let collisionCooldown = false; // Tracks if the bird is in a collision cooldown period
-
 function handleCollision(collidedPipeID) {
     if (collisionCooldown) return; // Skip if in cooldown
-
     collisionCooldown = true; // Activate cooldown
     setTimeout(() => {
         collisionCooldown = false; // Reset cooldown after 500ms
     }, 500);
-
     const pipes = document.querySelectorAll(`[data-pipe-id="${collidedPipeID}"]`);
-
     // Remove the pipes from the DOM
     pipes.forEach(pipe => pipe.remove());
-
     gameOver(); // Call the gameOver logic to handle lives
 }
-
 // Modify gameOver function to account for lives
 function gameOver() {
     if (lives > 1) {
@@ -382,4 +358,3 @@ function gameOver() {
         showCustomAlert(`Game Over! Your Score: ${score}`);
     }
 }
-startGame();
