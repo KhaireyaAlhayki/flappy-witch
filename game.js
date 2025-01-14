@@ -20,41 +20,12 @@ alertRestartButton.style.borderRadius = "5px";
 alertRestartButton.style.cursor = "pointer";
 alertRestartButton.style.fontWeight = "bold";
 alertRestartButton.addEventListener("click", () => {
-    // Reset game state variables
-    isGameOver = false;
-    score = 0;
-    lives = 3;
-    birdTop = 250;
-    timeLeft = 60;
-    potions.forEach(potion => potion.remove());
-    potions = [];
-    
-    // Reset UI elements
-    scoreboard.textContent = "0";
-    timerDisplay.textContent = "60";
-    updateLivesUI(lives);
-    
-    // Clear existing pipes
-    const pipes = document.querySelectorAll('.pipe');
-    pipes.forEach(pipe => pipe.remove());
-    
-    // Clear existing rockets
-    const rockets = document.querySelectorAll('.flying-object');
-    rockets.forEach(rocket => rocket.remove());
-    
-    // Reset bird position
-    bird.style.top = `${birdTop}px`;
-    
-    // Show game container and hide alert
-    gameContainer.style.display = "block";
+    menuSound.currentTime = 0;
+    menuSound.play();
+    startSound.currentTime = 0;
+    startSound.play();
     customAlert.style.display = "none";
-    
-    // Reset pipe ID counter
-    pipeID = 0;
-    lastPipeX = window.innerWidth;
-    
-    // Start fresh game
-    startGame();
+    restartGame();
 });
 alertContent.appendChild(alertRestartButton);
 customAlert.appendChild(alertContent);
@@ -69,7 +40,6 @@ function showCustomAlert(isWin) {
     titleText.style.fontSize = "48px";
     titleText.style.margin = "0 0 10px 0";
     titleText.style.textShadow = "2px 2px 4px rgba(0, 0, 0, 0.5)";
-
     const subtitleText = document.createElement("h2");
     subtitleText.textContent = isWin ? "YOU ESCAPED!" : "YOU COULDN'T ESCAPE";
     subtitleText.style.fontFamily = "'Mystery Quest', cursive";
@@ -77,7 +47,6 @@ function showCustomAlert(isWin) {
     subtitleText.style.fontSize = "32px";
     subtitleText.style.margin = "0 0 20px 0";
     subtitleText.style.textShadow = "2px 2px 4px rgba(0, 0, 0, 0.5)";
-
     const scoreText = document.createElement("p");
     scoreText.textContent = `YOUR SCORE: ${score}`;
     scoreText.style.fontFamily = "'Mystery Quest', cursive";
@@ -85,7 +54,6 @@ function showCustomAlert(isWin) {
     scoreText.style.fontSize = "36px";
     scoreText.style.margin = "0 0 30px 0";
     scoreText.style.textShadow = "2px 2px 4px rgba(0, 0, 0, 0.5)";
-
     // Clear previous content
     alertText.innerHTML = '';
     
@@ -96,7 +64,6 @@ function showCustomAlert(isWin) {
     
     customAlert.style.display = "flex";
 }
-
 // Select game elements
 const gameContainer = document.getElementById("game-container");
 const bird = document.getElementById("bird");
@@ -118,17 +85,38 @@ let isGameOver = false;
 let score = 0;
 let timeLeft = 60; // Timer duration in seconds
 let isPaused = false; // Tracks whether the game is paused
+let gameLoop = null;
+let currentAnimationFrame = null;
+const startSound = new Audio('sounds/witch-cackle.mp3');
+const batSound = new Audio('sounds/bats-flapping.mp3');
+const menuSound = new Audio('sounds/game-menu.mp3');
+const backgroundMusic = new Audio('sounds/background-sound.mp3');
+const pipeSound = new Audio('sounds/pipes.mp3');
+const potionSound = new Audio('sounds/potion.mp3');
+const winSound = new Audio('sounds/win.mp3');
+const loseSound = new Audio('sounds/lose.mp3');
+const pointLossSound = new Audio('sounds/point-loss.mp3');
+startSound.volume = 0.3;
+batSound.volume = 0.2;
+menuSound.volume = 0.3;
+backgroundMusic.volume = 0.2;
+pipeSound.volume = 0.3;
+potionSound.volume = 0.3;
+winSound.volume = 0.4;
+loseSound.volume = 0.4;
+pointLossSound.volume = 0.3;
+backgroundMusic.loop = true;
+let hasPlayedBatSound = false;
 function togglePause() {
-    isPaused = !isPaused; // Toggle the pause state
-    // Display pause feedback
+    isPaused = !isPaused;
     if (isPaused) {
-        pauseOverlay.style.display = "flex"; // Show pause overlay
+        pauseOverlay.style.display = "flex";
     } else {
-        pauseOverlay.style.display = "none"; // Hide pause overlay
+        pauseOverlay.style.display = "none";
     }
 }
 document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
+    if (event.key === "Escape" && !isGameOver) { // Only allow pause menu when game is not over
         togglePause();
     }
 });
@@ -139,16 +127,64 @@ pauseOverlay.style.top = "0";
 pauseOverlay.style.left = "0";
 pauseOverlay.style.width = "100%";
 pauseOverlay.style.height = "100%";
-pauseOverlay.style.backgroundColor = "rgba(0, 0, 0, 0.5)";
-pauseOverlay.style.color = "white";
-pauseOverlay.style.fontSize = "40px";
-pauseOverlay.style.fontWeight = "bold";
-pauseOverlay.style.display = "flex";
+pauseOverlay.style.backgroundColor = "rgba(0, 0, 0, 0.7)";
+pauseOverlay.style.display = "none";
 pauseOverlay.style.justifyContent = "center";
 pauseOverlay.style.alignItems = "center";
+pauseOverlay.style.flexDirection = "column";
 pauseOverlay.style.zIndex = "9999";
-pauseOverlay.style.display = "none"; // Initially hidden
-pauseOverlay.textContent = "Paused";
+
+// Create pause title
+const pauseTitle = document.createElement("h2");
+pauseTitle.textContent = "PAUSED";
+pauseTitle.style.color = "white";
+pauseTitle.style.fontFamily = "'Mystery Quest', cursive";
+pauseTitle.style.fontSize = "48px";
+pauseTitle.style.margin = "0 0 20px 0";
+pauseOverlay.appendChild(pauseTitle);
+
+// Create Resume button
+const resumeButton = document.createElement("button");
+resumeButton.textContent = "Resume";
+resumeButton.style.padding = "10px 20px";
+resumeButton.style.width = "200px";
+resumeButton.style.fontSize = "20px";
+resumeButton.style.backgroundColor = "white";
+resumeButton.style.border = "none";
+resumeButton.style.borderRadius = "5px";
+resumeButton.style.cursor = "pointer";
+resumeButton.style.margin = "10px";
+resumeButton.style.fontFamily = "inherit";
+resumeButton.style.fontWeight = "bold";
+resumeButton.addEventListener("click", () => {
+    menuSound.currentTime = 0;
+    menuSound.play();
+    togglePause();
+});
+pauseOverlay.appendChild(resumeButton);
+
+// Create Restart button
+const restartButton = document.createElement("button");
+restartButton.textContent = "Restart";
+restartButton.style.padding = "10px 20px";
+restartButton.style.width = "200px";
+restartButton.style.fontSize = "20px";
+restartButton.style.backgroundColor = "white";
+restartButton.style.border = "none";
+restartButton.style.borderRadius = "5px";
+restartButton.style.cursor = "pointer";
+restartButton.style.margin = "10px";
+restartButton.style.fontFamily = "inherit";
+restartButton.style.fontWeight = "bold";
+restartButton.addEventListener("click", () => {
+    menuSound.currentTime = 0;
+    menuSound.play();
+    startSound.currentTime = 0;
+    startSound.play();
+    restartGame();
+});
+pauseOverlay.appendChild(restartButton);
+
 gameContainer.appendChild(pauseOverlay);
 // Timer countdown
 function startTimer() {
@@ -168,10 +204,12 @@ function startTimer() {
 // Check win/loss condition
 function checkWinCondition() {
     isGameOver = true;
-    showCustomAlert(true); // Pass true for win condition
+    backgroundMusic.pause();
+    backgroundMusic.currentTime = 0;
+    winSound.currentTime = 0;
+    winSound.play();
+    showCustomAlert(true);
 }
-
-
 function createPotion(pipeX, gapCenterY) {
     const potion = document.createElement("div");
     potion.classList.add("potion");
@@ -188,8 +226,6 @@ function createPotion(pipeX, gapCenterY) {
     potions.push(potion);
     return potion;
 }
-
-
 // Variable to control horizontal gap between pipes
 const pipeHorizontalGap = 300; // Adjust this value as needed for consistent spacing
 let lastPipeX = window.innerWidth; // Start pipes off-screen
@@ -205,18 +241,14 @@ function createPipe() {
             return; // Skip creating a new pipe if there isn't enough space
         }
     }
-
     const pipeTop = document.createElement("div");
     const pipeBottom = document.createElement("div");
     pipeTop.classList.add("pipe");
     pipeBottom.classList.add("pipe");
-
     const pipeGap = 190;
     const pipeHeight = Math.floor(Math.random() * 200) + 100;
-
      // Calculate gap center for potion placement
      const gapCenterY = pipeHeight + (pipeGap / 2);
-
      // 30% chance to add a potion
      if (Math.random() < 0.3) {
          const potion = createPotion(window.innerWidth, gapCenterY);
@@ -239,12 +271,12 @@ function createPipe() {
                      birdRect.bottom > potionRect.top &&
                      birdRect.top < potionRect.bottom
                  ) {
-                     // Collect potion
+                     potionSound.currentTime = 0;
+                     potionSound.play();
                      score += 3;
                      scoreboard.textContent = score;
                      potion.remove();
                      potions = potions.filter(p => p !== potion);
-
                  }
  
                  // Remove potion if off screen
@@ -266,17 +298,14 @@ function createPipe() {
     pipeBottom.style.height = window.innerHeight - pipeHeight - pipeGap + "px";
     pipeBottom.style.bottom = "0";
     pipeBottom.style.left = `${window.innerWidth}px`;
-
     // Assign unique IDs to the pipes
     pipeTop.setAttribute("data-pipe-id", pipeID);
     pipeBottom.setAttribute("data-pipe-id", pipeID);
     pipeID++;
-
     gameContainer.appendChild(pipeTop);
     gameContainer.appendChild(pipeBottom);
     movePipes(pipeTop, pipeBottom);
 }
-
 // Move pipes to the left
 function movePipes(pipeTop, pipeBottom) {
     let pipePosition = window.innerWidth;
@@ -296,7 +325,6 @@ function movePipes(pipeTop, pipeBottom) {
                 const birdRect = bird.getBoundingClientRect();
                 const topPipeRect = pipeTop.getBoundingClientRect();
                 const bottomPipeRect = pipeBottom.getBoundingClientRect();
-
                 // Adjust collision box to be smaller than the bird element
                 const collisionMargin = 40; // Adjust this value to fine-tune the collision box
                 const birdCollisionBox = {
@@ -305,7 +333,6 @@ function movePipes(pipeTop, pipeBottom) {
                     left: birdRect.left + collisionMargin,
                     right: birdRect.right - collisionMargin
                 };
-
                 // Check if the bird's collision box intersects with either pipe
                 if (
                     birdCollisionBox.right > topPipeRect.left && 
@@ -319,9 +346,17 @@ function movePipes(pipeTop, pipeBottom) {
                     handleCollision(collidedPipeID);
                 }
             }
-
             // Increment score and remove pipes if off-screen
             if (pipePosition === 40) {
+                // Check if this pipe has a potion
+                const hasPotionChild = pipeTop.querySelector('.potion') !== null;
+                
+                if (!hasPotionChild) {
+                    // Only play pipe sound if there's no potion
+                    pipeSound.currentTime = 0;
+                    pipeSound.play();
+                }
+                
                 score++;
                 scoreboard.textContent = score;
             }
@@ -337,12 +372,19 @@ function movePipes(pipeTop, pipeBottom) {
 }
 // Create flying rockets
 function createRocket() {
-    if (isPaused) return; // Prevent rocket creation when paused
+    if (isPaused) return;
+    
+    // Play bat sound only for the first rocket
+    if (!hasPlayedBatSound) {
+        batSound.currentTime = 0;
+        batSound.play();
+        hasPlayedBatSound = true;
+    }
+    
     const rocket = document.createElement("div");
     rocket.classList.add("flying-object");
-    // Position rockets off-screen on the right side
-    const rocketPositionY = Math.floor(Math.random() * window.innerHeight); // Random vertical position
-    rocket.style.left = `${window.innerWidth}px`; // Start off-screen on the right
+    const rocketPositionY = Math.floor(Math.random() * window.innerHeight);
+    rocket.style.left = `${window.innerWidth}px`;
     rocket.style.top = `${rocketPositionY}px`;
     gameContainer.appendChild(rocket);
     moveRocket(rocket);
@@ -383,26 +425,29 @@ function moveRocket(rocket) {
     }
     animate(); // Start the animation
 }
-
 const startButton = document.getElementById('start-button');
 const startScreen = document.getElementById('start-screen');
-
 // When the start button is clicked, hide the start screen and show the game
 startButton.addEventListener('click', () => {
-  startScreen.style.opacity = 0;
-  gameContainer.style.display = 'block';
-  gameContainer.style.opacity = 1;
-
-  setTimeout(() => {
-    startScreen.style.display = 'none'; // Hide start screen completely after transition
-    startGame(); // Start the game only when the button is clicked
-  }, 500); // Duration of the fade-out transition
+    menuSound.currentTime = 0;
+    menuSound.play();
+    startSound.currentTime = 0;
+    startSound.play();
+    startScreen.style.opacity = 0;
+    gameContainer.style.display = 'block';
+    gameContainer.style.opacity = 1;
+    setTimeout(() => {
+        startScreen.style.display = 'none';
+        startGame();
+    }, 500);
 });
-
-
-
 // Apply gravity
 function applyGravity() {
+    // Cancel any existing animation frame
+    if (currentAnimationFrame) {
+        cancelAnimationFrame(currentAnimationFrame);
+    }
+
     function animate() {
         if (isGameOver) return;
         if (!isPaused) {
@@ -413,9 +458,9 @@ function applyGravity() {
                 gameOver();
             }
         }
-        requestAnimationFrame(animate); // Call the next frame
+        currentAnimationFrame = requestAnimationFrame(animate);
     }
-    animate(); // Start the animation
+    animate();
 }
 // Make the bird jump
 function flap() {
@@ -437,32 +482,69 @@ document.addEventListener("keydown", (event) => {
         }
     }
 });
-
-// Start the game
-function startGame() {
-    startTimer();
-    applyGravity();
-    // Generate multiple rockets from right to left
-    let rocketInterval = setInterval(() => {
-        if (!isGameOver) {
-            createRocket(); // Create new rockets every 1 second
-            setTimeout(createRocket, 500); // Create a second rocket 0.5 seconds later
-            setTimeout(createRocket, 900);
-            setTimeout(createRocket, 1000);
-            setTimeout(createRocket, 1300);
-        }
-    }, 1000); // Generate rockets every second (adjust to suit the speed)
+// Add this function before the pause overlay creation
+function restartGame() {
+    // Reset the bat sound flag
+    hasPlayedBatSound = false;
     
-    let pipeInterval = setInterval(() => {
-        if (!isGameOver && !isPaused) {
-            createPipe(); // Generate pipes every 2 seconds
-        }
-    }, 2700); // Generate pipes every 2 seconds
+    // Clear any existing animation frame
+    if (currentAnimationFrame) {
+        cancelAnimationFrame(currentAnimationFrame);
+    }
     
-    // Stop rockets after pipes start appearing
-    setTimeout(() => {
-        clearInterval(rocketInterval); // Stop rocket creation when pipes start
-    }, 2000); // Stop rockets after 2 seconds (when pipes start to appear)
+    // Clear any existing game loop
+    if (gameLoop) {
+        clearInterval(gameLoop);
+    }
+    
+    // Reset game state variables
+    isGameOver = false;
+    score = 0;
+    lives = 3;
+    birdTop = 250;
+    timeLeft = 60;
+    potions.forEach(potion => potion.remove());
+    potions = [];
+    
+    // Reset UI elements
+    scoreboard.textContent = "0";
+    timerDisplay.textContent = "60";
+    updateLivesUI(lives);
+    
+    // Clear existing pipes
+    const pipes = document.querySelectorAll('.pipe');
+    pipes.forEach(pipe => pipe.remove());
+    
+    // Clear existing rockets
+    const rockets = document.querySelectorAll('.flying-object');
+    rockets.forEach(rocket => rocket.remove());
+    
+    // Reset bird position
+    bird.style.top = `${birdTop}px`;
+    
+    // Show game container
+    gameContainer.style.display = "block";
+    
+    // Reset pipe ID counter
+    pipeID = 0;
+    lastPipeX = window.innerWidth;
+    
+    // Unpause and start fresh game
+    isPaused = false;
+    pauseOverlay.style.display = "none";
+    
+    // Clear any existing intervals
+    if (window.gameIntervals) {
+        window.gameIntervals.forEach(interval => clearInterval(interval));
+    }
+    window.gameIntervals = [];
+    
+    // Reset the background music
+    backgroundMusic.currentTime = 0;
+    backgroundMusic.play();
+    
+    // Start fresh game with a small delay
+    setTimeout(startGame, 50);
 }
 // Add lives UI
 const livesContainer = document.createElement("div");
@@ -504,15 +586,66 @@ function handleCollision(collidedPipeID) {
 // Modify gameOver function to account for lives
 function gameOver() {
     if (lives > 1) {
-        // Lose a life and reset bird position
-        lives--;
+        lives--; // Decrease life first
+        pointLossSound.currentTime = 0; // Play sound immediately after life decrease
+        pointLossSound.play();
+        
+        // Then do the rest of the updates
         updateLivesUI(lives);
-        birdTop = 250; // Reset bird position to the starting point
+        birdTop = 250;
         bird.style.top = `${birdTop}px`;
-        //alert("You lost a life! Be careful!");
     } else {
         // End the game if no lives are left
         isGameOver = true;
-        showCustomAlert(false); // Pass false for game over condition
+        backgroundMusic.pause();
+        backgroundMusic.currentTime = 0;
+        loseSound.currentTime = 0;
+        loseSound.play();
+        showCustomAlert(false);
     }
+}
+// Modify startGame function to store intervals
+function startGame() {
+    // Start background music
+    backgroundMusic.currentTime = 0;
+    backgroundMusic.play();
+    
+    // Clear any existing game loop
+    if (gameLoop) {
+        clearInterval(gameLoop);
+    }
+    
+    // Clear any existing animation frame
+    if (currentAnimationFrame) {
+        cancelAnimationFrame(currentAnimationFrame);
+    }
+
+    startTimer();
+    applyGravity();
+    
+    // Generate multiple rockets from right to left
+    gameLoop = setInterval(() => {
+        if (!isGameOver) {
+            createRocket();
+            setTimeout(createRocket, 500);
+            setTimeout(createRocket, 900);
+            setTimeout(createRocket, 1000);
+            setTimeout(createRocket, 1300);
+        }
+    }, 1000);
+    
+    let pipeInterval = setInterval(() => {
+        if (!isGameOver && !isPaused) {
+            createPipe();
+        }
+    }, 2700);
+    
+    // Store intervals for cleanup
+    window.gameIntervals = [gameLoop, pipeInterval];
+    
+    // Stop rockets after pipes start appearing
+    setTimeout(() => {
+        clearInterval(gameLoop);
+        window.gameIntervals = window.gameIntervals.filter(interval => interval !== gameLoop);
+    }, 2000);
 }
