@@ -20,32 +20,89 @@ alertRestartButton.style.borderRadius = "5px";
 alertRestartButton.style.cursor = "pointer";
 alertRestartButton.style.fontWeight = "bold";
 alertRestartButton.addEventListener("click", () => {
-    // location.reload(); // Reload the game
-    // Reset variables and game state before starting again
+    // Reset game state variables
     isGameOver = false;
     score = 0;
     lives = 3;
     birdTop = 250;
     timeLeft = 60;
-    scoreboard.textContent = score;
-    timerDisplay.textContent = timeLeft;
-    gameContainer.style.display = "block"; // Ensure game is visible
-    customAlert.style.display = "none"; // Hide restart message
-    startGame(); // Restart the game logic
+    potions.forEach(potion => potion.remove());
+    potions = [];
+    
+    // Reset UI elements
+    scoreboard.textContent = "0";
+    timerDisplay.textContent = "60";
+    updateLivesUI(lives);
+    
+    // Clear existing pipes
+    const pipes = document.querySelectorAll('.pipe');
+    pipes.forEach(pipe => pipe.remove());
+    
+    // Clear existing rockets
+    const rockets = document.querySelectorAll('.flying-object');
+    rockets.forEach(rocket => rocket.remove());
+    
+    // Reset bird position
+    bird.style.top = `${birdTop}px`;
+    
+    // Show game container and hide alert
+    gameContainer.style.display = "block";
+    customAlert.style.display = "none";
+    
+    // Reset pipe ID counter
+    pipeID = 0;
+    lastPipeX = window.innerWidth;
+    
+    // Start fresh game
+    startGame();
 });
 alertContent.appendChild(alertRestartButton);
 customAlert.appendChild(alertContent);
 document.body.appendChild(customAlert);
 // Function to show the custom alert
-function showCustomAlert(message) {
-    alertText.textContent = message; // Set the alert message
-    customAlert.style.display = "flex"; // Show the alert
+function showCustomAlert(isWin) {
+    // Create message elements with proper styling
+    const titleText = document.createElement("h1");
+    titleText.textContent = isWin ? "YOU WIN!!!" : "GAME OVER!!!";
+    titleText.style.fontFamily = "'Mystery Quest', cursive";
+    titleText.style.color = "white";
+    titleText.style.fontSize = "48px";
+    titleText.style.margin = "0 0 10px 0";
+    titleText.style.textShadow = "2px 2px 4px rgba(0, 0, 0, 0.5)";
+
+    const subtitleText = document.createElement("h2");
+    subtitleText.textContent = isWin ? "YOU ESCAPED!" : "YOU COULDN'T ESCAPE";
+    subtitleText.style.fontFamily = "'Mystery Quest', cursive";
+    subtitleText.style.color = "white";
+    subtitleText.style.fontSize = "32px";
+    subtitleText.style.margin = "0 0 20px 0";
+    subtitleText.style.textShadow = "2px 2px 4px rgba(0, 0, 0, 0.5)";
+
+    const scoreText = document.createElement("p");
+    scoreText.textContent = `YOUR SCORE: ${score}`;
+    scoreText.style.fontFamily = "'Mystery Quest', cursive";
+    scoreText.style.color = "white";
+    scoreText.style.fontSize = "36px";
+    scoreText.style.margin = "0 0 30px 0";
+    scoreText.style.textShadow = "2px 2px 4px rgba(0, 0, 0, 0.5)";
+
+    // Clear previous content
+    alertText.innerHTML = '';
+    
+    // Add new elements
+    alertText.appendChild(titleText);
+    alertText.appendChild(subtitleText);
+    alertText.appendChild(scoreText);
+    
+    customAlert.style.display = "flex";
 }
+
 // Select game elements
 const gameContainer = document.getElementById("game-container");
 const bird = document.getElementById("bird");
 const scoreboard = document.getElementById("score");
 const timerDisplay = document.createElement("div");
+let potions = []
 timerDisplay.id = "timer";
 timerDisplay.style.position = "absolute";
 timerDisplay.style.top = "120px"; // Positioned below the hearts
@@ -111,35 +168,115 @@ function startTimer() {
 // Check win/loss condition
 function checkWinCondition() {
     isGameOver = true;
-    showCustomAlert(`You Win! Your Score: ${score}`);
+    showCustomAlert(true); // Pass true for win condition
 }
+
+
+function createPotion(pipeX, gapCenterY) {
+    const potion = document.createElement("div");
+    potion.classList.add("potion");
+    potion.style.position = "absolute";
+    potion.style.left = `${pipeX + 30}px`; // Center in pipe gap
+    potion.style.top = `${gapCenterY - 25}px`; // Center vertically in gap
+    potion.style.width = "50px";
+    potion.style.height = "50px";
+    potion.style.backgroundImage = "url('pictures/potion.png')";
+    potion.style.backgroundSize = "contain";
+    potion.style.backgroundRepeat = "no-repeat";
+    potion.style.zIndex = "5";
+    gameContainer.appendChild(potion);
+    potions.push(potion);
+    return potion;
+}
+
+
 // Variable to control horizontal gap between pipes
 const pipeHorizontalGap = 300; // Adjust this value as needed for consistent spacing
 let lastPipeX = window.innerWidth; // Start pipes off-screen
 let pipeID = 0; // Unique identifier for each pipe pair
 function createPipe() {
+    // Only create a new pipe if there's enough space
+    const pipes = document.querySelectorAll('.pipe');
+    const lastPipe = pipes[pipes.length - 1];
+    
+    if (lastPipe) {
+        const lastPipePosition = parseInt(lastPipe.style.left);
+        if (lastPipePosition > window.innerWidth - pipeHorizontalGap) {
+            return; // Skip creating a new pipe if there isn't enough space
+        }
+    }
+
     const pipeTop = document.createElement("div");
     const pipeBottom = document.createElement("div");
     pipeTop.classList.add("pipe");
     pipeBottom.classList.add("pipe");
-    const pipeGap = 170;
+
+    const pipeGap = 190;
     const pipeHeight = Math.floor(Math.random() * 200) + 100;
+
+     // Calculate gap center for potion placement
+     const gapCenterY = pipeHeight + (pipeGap / 2);
+
+     // 30% chance to add a potion
+     if (Math.random() < 0.3) {
+         const potion = createPotion(window.innerWidth, gapCenterY);
+         
+         // Move the potion with the pipes
+         function movePotion() {
+             if (isGameOver || !potion.parentElement) return;
+             
+             if (!isPaused) {
+                 const potionX = parseInt(potion.style.left) - 2; // Same speed as pipes
+                 potion.style.left = `${potionX}px`;
+ 
+                 // Check for collision with bird
+                 const birdRect = bird.getBoundingClientRect();
+                 const potionRect = potion.getBoundingClientRect();
+ 
+                 if (
+                     birdRect.right > potionRect.left &&
+                     birdRect.left < potionRect.right &&
+                     birdRect.bottom > potionRect.top &&
+                     birdRect.top < potionRect.bottom
+                 ) {
+                     // Collect potion
+                     score += 3;
+                     scoreboard.textContent = score;
+                     potion.remove();
+                     potions = potions.filter(p => p !== potion);
+
+                 }
+ 
+                 // Remove potion if off screen
+                 if (potionX < -50) {
+                     potion.remove();
+                     potions = potions.filter(p => p !== potion);
+                 }
+             }
+             requestAnimationFrame(movePotion);
+         }
+         movePotion();
+     }
+ 
+    
     pipeTop.style.height = pipeHeight + "px";
     pipeTop.style.top = "0";
-    pipeTop.style.left = `${lastPipeX}px`; // Use tracked position
+    pipeTop.style.left = `${window.innerWidth}px`;
+    
     pipeBottom.style.height = window.innerHeight - pipeHeight - pipeGap + "px";
     pipeBottom.style.bottom = "0";
-    pipeBottom.style.left = `${lastPipeX}px`;
+    pipeBottom.style.left = `${window.innerWidth}px`;
+
     // Assign unique IDs to the pipes
     pipeTop.setAttribute("data-pipe-id", pipeID);
     pipeBottom.setAttribute("data-pipe-id", pipeID);
-    pipeID++; // Increment pipe ID
+    pipeID++;
+
     gameContainer.appendChild(pipeTop);
     gameContainer.appendChild(pipeBottom);
-     // Update the position of the next pipe
-     lastPipeX += pipeHorizontalGap;
     movePipes(pipeTop, pipeBottom);
 }
+
 // Move pipes to the left
 function movePipes(pipeTop, pipeBottom) {
     let pipePosition = window.innerWidth;
@@ -153,16 +290,36 @@ function movePipes(pipeTop, pipeBottom) {
             pipePosition -= 2; // Speed of pipes
             pipeTop.style.left = `${pipePosition}px`;
             pipeBottom.style.left = `${pipePosition}px`;
+            
             // Collision detection
             if (pipePosition < 100 && pipePosition > 40) {
+                const birdRect = bird.getBoundingClientRect();
+                const topPipeRect = pipeTop.getBoundingClientRect();
+                const bottomPipeRect = pipeBottom.getBoundingClientRect();
+
+                // Adjust collision box to be smaller than the bird element
+                const collisionMargin = 40; // Adjust this value to fine-tune the collision box
+                const birdCollisionBox = {
+                    top: birdRect.top + collisionMargin,
+                    bottom: birdRect.bottom - collisionMargin,
+                    left: birdRect.left + collisionMargin,
+                    right: birdRect.right - collisionMargin
+                };
+
+                // Check if the bird's collision box intersects with either pipe
                 if (
-                    birdTop < pipeTop.offsetHeight ||
-                    birdTop + 30 > window.innerHeight - pipeBottom.offsetHeight
+                    birdCollisionBox.right > topPipeRect.left && 
+                    birdCollisionBox.left < topPipeRect.right && 
+                    (
+                        birdCollisionBox.top < topPipeRect.bottom || 
+                        birdCollisionBox.bottom > bottomPipeRect.top
+                    )
                 ) {
                     const collidedPipeID = pipeTop.getAttribute("data-pipe-id");
-                    handleCollision(collidedPipeID); // Handle collision
+                    handleCollision(collidedPipeID);
                 }
             }
+
             // Increment score and remove pipes if off-screen
             if (pipePosition === 40) {
                 score++;
@@ -171,12 +328,12 @@ function movePipes(pipeTop, pipeBottom) {
             if (pipePosition < -60) {
                 pipeTop.remove();
                 pipeBottom.remove();
-                return; // Exit if pipes are off-screen
+                return;
             }
         }
-        requestAnimationFrame(animate); // Call the next frame
+        requestAnimationFrame(animate);
     }
-    animate(); // Start the animation
+    animate();
 }
 // Create flying rockets
 function createRocket() {
@@ -356,6 +513,6 @@ function gameOver() {
     } else {
         // End the game if no lives are left
         isGameOver = true;
-        showCustomAlert(`Game Over!Your Score: ${score}`);
+        showCustomAlert(false); // Pass false for game over condition
     }
 }
