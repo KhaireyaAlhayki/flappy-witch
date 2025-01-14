@@ -153,19 +153,20 @@ body {
   
   #start-button {
     cursor: pointer;
-    padding: 22px 40px;
-    font-size: 20px;
-    background-color:#ffcc00; /* #ffcc00*/
-    border: none;
-    border-radius: 10px;
-    color: white;
-    font-weight: bold;
-    margin-top: 20px;
-    transition: transform 0.3s ease;
+    width: 150px; /* Set the width of the image */
+    height: 60px; /* Set the height of the image */
+    background-image: url('pictures/start.jpeg'); /* Replace with the actual path to your start button image */
+    background-size: cover; /* Ensure the image covers the entire button */
+    background-repeat: no-repeat; /* Prevent the image from repeating */
+    background-position: center; /* Center the image */
+    border: none; /* Remove the border */
+    border-radius: 10px; /* Optional: Add rounded corners if needed */
+    margin-top: 20px; /* Adjust spacing around the button */
+    transition: transform 0.3s ease; /* Smooth scaling effect on hover */
   }
   
   #start-button:hover {
-    transform: scale(1.1); /* Scale button slightly on hover */
+    transform: scale(1.1); /* Slightly enlarge the button on hover */
   }
   
   /* Additional styles for smooth transitions and display effects */
@@ -173,3 +174,7 @@ body {
     display: none; /* Ensure the game container is hidden initially */
   }
   
+  #poster-image{
+    border-radius: 15px;
+
+  }
