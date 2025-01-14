@@ -1,174 +1,175 @@
 /* Reset styles */
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  overflow: hidden;
-}
-
-#timer {
-  position: absolute;
-  top: 100px; /* Adjusted placement below hearts */
-  left: 10px;
-  font-size: 20px;
-  font-weight: bold;
-  color: rgb(247, 247, 247);
-}
-
-#game-container {
-  position: relative;
-  width: 100vw;
-  height: 100vh;
-  border: 2px solid #000;
-  overflow: hidden;
-  display: none; /* Initially hidden */
-}
-
-#bird {
-  position: absolute;
-  width: 150px;  /* Set the width of the bird */
-  height: 150px; /* Set the height of the bird */
-  background-image: url('pictures/witch1.png'); /* Set the bird image */
-  background-size: cover; /* Ensure the image covers the entire div */
-  background-position: center; /* Center the image inside the div */
-  top: 50%;
-  left: 50px;
-  transform: translateY(-50%);
-}
-
-.pipe {
-  position: absolute;
-  width: 120px; /* Increased width for a more substantial look */
-  background: linear-gradient(to bottom, #120d1e, #120d1e); 
-  border: 2px solid #000000; 
-  border-radius: 10px; /* Rounded edges for a polished appearance */
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3); /* Add a subtle shadow for depth */
-  bottom: 0;
-  z-index: 5; /* Keep pipes behind other elements */
-  /* Add shimmer effect */
-  background-size: 200% 200%; /* Scale the gradient for animation */
-  animation: shimmer 2s infinite linear;
-}
-
-/* Keyframes for shimmer effect */
-@keyframes shimmer {
-  0% {
-      background-position: 0% 50%;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
   }
-  100% {
-      background-position: 100% 50%;
+  
+  #timer {
+    position: absolute;
+    top: 100px; /* Adjusted placement below hearts */
+    left: 10px;
+    font-size: 20px;
+    font-weight: bold;
+    color: rgb(247, 247, 247);
   }
-}
-
-/* Specific styling for top pipes */
-.pipe-top {
-  transform: rotate(180deg); /* Flip top pipes */
-}
-
-#scoreboard {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  font-size: 20px;
-  color: #fdfbfb;
-  font-weight: bold;
-}
-
-.flying-object {
-  position: absolute;
-  width: 50px; /* Adjust to match your image dimensions */
-  height: 50px; /* Adjust to match your image dimensions */
-  background-image: url('pictures/bat.png'); /* Replace with the actual path to your rocket image */
-  background-size: contain; /* Ensure the image fits within the div */
-  background-repeat: no-repeat; /* Prevent repetition of the image */
-  background-position: center; /* Center the image within the div */
-  z-index: 10; /* Ensure it appears above other elements */
-}
-
-#custom-alert {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.7); /* Semi-transparent overlay */
-  display: none; /* Hidden by default */
-  justify-content: center;
-  align-items: center;
-  z-index: 9999;
-}
-
-#alert-content {
-  position: relative;
-  background-size: cover;
-  background-position: center;
-  width: 300px;
-  height: 200px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  color: white;
-  padding: 20px; /* Padding for text spacing */
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3); /* Shadow for depth */
-  border-radius: 10px; /* Rounded edges */
-}
-
-/* Ensure the start screen and game container have the same background */
-#start-screen, #game-container {
-  background-image: url('https://wallpaperaccess.com/full/8351321.gif');
-  background-position: center; /* Center the image */
-  background-size: cover; /* Ensure background covers the entire screen */
-  position: absolute;
-  width: 100%;
-  height: 100%;
-}
-
-/* Start screen positioning */
-#start-screen {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 999; /* Ensure the start screen is above the game container */
-}
-
-/* Start screen content styling */
-#start-content {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transition: transform 1s ease-out; /* Smooth transition */
-}
-
-#poster-image {
-  width: 45%; /* Adjust poster width */
-  height: auto;
-  z-index: 5;
-}
-
-#start-button {
-  cursor: pointer;
-  padding: 22px 40px;
-  font-size: 20px;
-  background-color:#ffcc00; /* #ffcc00*/
-  border: none;
-  border-radius: 10px;
-  color: white;
-  font-weight: bold;
-  margin-top: 20px;
-  transition: transform 0.3s ease;
-}
-
-#start-button:hover {
-  transform: scale(1.1); /* Scale button slightly on hover */
-}
-
-/* Additional styles for smooth transitions and display effects */
-#game-container {
-  display: none; /* Ensure the game container is hidden initially */
-}
+  
+  #game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    border: 2px solid #000;
+    overflow: hidden;
+    display: none; /* Initially hidden */
+  }
+  
+  #bird {
+    position: absolute;
+    width: 150px;  /* Set the width of the bird */
+    height: 150px; /* Set the height of the bird */
+    background-image: url('pictures/witch1.png'); /* Set the bird image */
+    background-size: cover; /* Ensure the image covers the entire div */
+    background-position: center; /* Center the image inside the div */
+    top: 50%;
+    left: 50px;
+    transform: translateY(-50%);
+  }
+  
+  .pipe {
+    position: absolute;
+    width: 120px; /* Increased width for a more substantial look */
+    background: linear-gradient(to bottom, #120d1e, #120d1e); 
+    border: 2px solid #000000; 
+    border-radius: 10px; /* Rounded edges for a polished appearance */
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3); /* Add a subtle shadow for depth */
+    bottom: 0;
+    z-index: 5; /* Keep pipes behind other elements */
+    /* Add shimmer effect */
+    background-size: 200% 200%; /* Scale the gradient for animation */
+    animation: shimmer 2s infinite linear;
+  }
+  
+  /* Keyframes for shimmer effect */
+  @keyframes shimmer {
+    0% {
+        background-position: 0% 50%;
+    }
+    100% {
+        background-position: 100% 50%;
+    }
+  }
+  
+  /* Specific styling for top pipes */
+  .pipe-top {
+    transform: rotate(180deg); /* Flip top pipes */
+  }
+  
+  #scoreboard {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 20px;
+    color: #fdfbfb;
+    font-weight: bold;
+  }
+  
+  .flying-object {
+    position: absolute;
+    width: 50px; /* Adjust to match your image dimensions */
+    height: 50px; /* Adjust to match your image dimensions */
+    background-image: url('pictures/bat.png'); /* Replace with the actual path to your rocket image */
+    background-size: contain; /* Ensure the image fits within the div */
+    background-repeat: no-repeat; /* Prevent repetition of the image */
+    background-position: center; /* Center the image within the div */
+    z-index: 10; /* Ensure it appears above other elements */
+  }
+  
+  #custom-alert {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7); /* Semi-transparent overlay */
+    display: none; /* Hidden by default */
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+  }
+  
+  #alert-content {
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    width: 300px;
+    height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: white;
+    padding: 20px; /* Padding for text spacing */
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3); /* Shadow for depth */
+    border-radius: 10px; /* Rounded edges */
+  }
+  
+  /* Ensure the start screen and game container have the same background */
+  #start-screen, #game-container {
+    background-image: url('https://wallpaperaccess.com/full/8351321.gif');
+    background-position: center; /* Center the image */
+    background-size: cover; /* Ensure background covers the entire screen */
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+  
+  /* Start screen positioning */
+  #start-screen {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999; /* Ensure the start screen is above the game container */
+  }
+  
+  /* Start screen content styling */
+  #start-content {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 1s ease-out; /* Smooth transition */
+  }
+  
+  #poster-image {
+    width: 45%; /* Adjust poster width */
+    height: auto;
+    z-index: 5;
+  }
+  
+  #start-button {
+    cursor: pointer;
+    padding: 22px 40px;
+    font-size: 20px;
+    background-color:#ffcc00; /* #ffcc00*/
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
+    margin-top: 20px;
+    transition: transform 0.3s ease;
+  }
+  
+  #start-button:hover {
+    transform: scale(1.1); /* Scale button slightly on hover */
+  }
+  
+  /* Additional styles for smooth transitions and display effects */
+  #game-container {
+    display: none; /* Ensure the game container is hidden initially */
+  }
+  
