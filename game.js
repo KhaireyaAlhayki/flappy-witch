@@ -402,20 +402,20 @@ function movePipes(pipeTop, pipeBottom) {
 function createBats() {
     if (isPaused) return;
     
-    // Play bat sound only for the first rocket
+    // Play bat sound only for the first bat
     if (!hasPlayedBatSound) {
         batSound.currentTime = 0;
         batSound.play();
         hasPlayedBatSound = true;
     }
     
-    const rocket = document.createElement("div");
-    rocket.classList.add("flying-object");
-    const rocketPositionY = Math.floor(Math.random() * window.innerHeight);
-    rocket.style.left = `${window.innerWidth}px`;
-    rocket.style.top = `${rocketPositionY}px`;
-    gameContainer.appendChild(rocket);
-    moveBats(rocket);
+    const bat = document.createElement("div");
+    bat.classList.add("flying-object");
+    const batPositionY = Math.floor(Math.random() * window.innerHeight);
+    bat.style.left = `${window.innerWidth}px`;
+    bat.style.top = `${batPositionY}px`;
+    gameContainer.appendChild(bat);
+    moveBats(bat);
 }
 // Move bats from right to left
 function moveBats(bat) {
@@ -539,7 +539,7 @@ function restartGame() {
     const pipes = document.querySelectorAll('.pipe');
     pipes.forEach(pipe => pipe.remove());
     
-    // Clear existing rockets
+    // Clear existing bats
     const bats = document.querySelectorAll('.flying-object');
     bats.forEach(bat => bat.remove());
     
@@ -646,7 +646,7 @@ function startGame() {
     startTimer();
     applyGravity();
     
-    // Generate multiple rockets from right to left
+    // Generate multiple bats from right to left
     gameLoop = setInterval(() => {
         if (!isGameOver) {
             createBats();
@@ -666,7 +666,7 @@ function startGame() {
     // Store intervals for cleanup
     window.gameIntervals = [gameLoop, pipeInterval];
     
-    // Stop rockets after pipes start appearing
+    // Stop bats after pipes start appearing
     setTimeout(() => {
         clearInterval(gameLoop);
         window.gameIntervals = window.gameIntervals.filter(interval => interval !== gameLoop);
