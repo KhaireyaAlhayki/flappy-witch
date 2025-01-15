@@ -1,3 +1,4 @@
+
 // Create custom alert elements
 const customAlert = document.createElement("div");
 customAlert.id = "custom-alert";
@@ -162,7 +163,6 @@ pauseOverlay.style.justifyContent = "center";
 pauseOverlay.style.alignItems = "center";
 pauseOverlay.style.flexDirection = "column";
 pauseOverlay.style.zIndex = "10000";
-
 // Create pause title
 const pauseTitle = document.createElement("h2");
 pauseTitle.textContent = "PAUSED";
@@ -171,7 +171,6 @@ pauseTitle.style.fontFamily = "'Mystery Quest', cursive";
 pauseTitle.style.fontSize = "48px";
 pauseTitle.style.margin = "0 0 20px 0";
 pauseOverlay.appendChild(pauseTitle);
-
 // Create Resume button
 const resumeButton = document.createElement("button");
 resumeButton.textContent = "Resume";
@@ -191,7 +190,6 @@ resumeButton.addEventListener("click", () => {
     togglePause();
 });
 pauseOverlay.appendChild(resumeButton);
-
 // Create Restart button
 const restartButton = document.createElement("button");
 restartButton.textContent = "Restart";
@@ -213,7 +211,6 @@ restartButton.addEventListener("click", () => {
     restartGame();
 });
 pauseOverlay.appendChild(restartButton);
-
 gameContainer.appendChild(pauseOverlay);
 // Timer countdown
 function startTimer() {
@@ -481,7 +478,6 @@ function applyGravity() {
     if (currentAnimationFrame) {
         cancelAnimationFrame(currentAnimationFrame);
     }
-
     function animate() {
         if (isGameOver) return;
         if (!isPaused) {
@@ -500,7 +496,6 @@ function applyGravity() {
 function flap() {
     witchTop -= 40; // Jump height
 }
-
 // Event listeners for user input
 document.addEventListener("keydown", (event) => {
     if (!isGameOver) {
@@ -648,7 +643,6 @@ function startGame() {
     if (currentAnimationFrame) {
         cancelAnimationFrame(currentAnimationFrame);
     }
-
     startTimer();
     applyGravity();
     
