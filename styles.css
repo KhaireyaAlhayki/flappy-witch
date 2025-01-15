@@ -29,7 +29,7 @@ body {
     display: none; /* Initially hidden */
   }
   
-  #bird {
+  #witch {
     position: absolute;
     width: 150px;  /* Set the width of the bird */
     height: 150px; /* Set the height of the bird */
