@@ -1,4 +1,3 @@
-
 // Create custom alert elements
 const customAlert = document.createElement("div");
 customAlert.id = "custom-alert";
@@ -111,6 +110,7 @@ thunderSound.volume = 0.6;
 thunderSound.loop = true;
 thunderSound.play();
 let hasPlayedBatSound = false;
+let isRestarting = false;  // New flag to track restart state
 function togglePause() {
     isPaused = !isPaused;
     if (isPaused) {
@@ -204,6 +204,7 @@ restartButton.style.margin = "10px";
 restartButton.style.fontFamily = "inherit";
 restartButton.style.fontWeight = "bold";
 restartButton.addEventListener("click", () => {
+    isRestarting = true;  // Set flag before restarting
     menuSound.currentTime = 0;
     menuSound.play();
     startSound.currentTime = 0;
@@ -212,9 +213,14 @@ restartButton.addEventListener("click", () => {
 });
 pauseOverlay.appendChild(restartButton);
 gameContainer.appendChild(pauseOverlay);
-// Timer countdown
+// Timer countdown - FIXED VERSION
+let timerInterval = null;  // Add this to track the timer interval
 function startTimer() {
-    const timerInterval = setInterval(() => {
+    // Clear existing timer if any
+    if (timerInterval) {
+        clearInterval(timerInterval);
+    }
+    timerInterval = setInterval(() => {
         if (isGameOver) {
             clearInterval(timerInterval);
         } else if (!isPaused) {
@@ -225,7 +231,7 @@ function startTimer() {
                 checkWinCondition();
             }
         }
-    }, 1000); // Decrease time every second
+    }, 1000);
 }
 // Check win/loss condition
 function checkWinCondition() {
@@ -335,59 +341,56 @@ function createPipe() {
 // Move pipes to the left
 function movePipes(pipeTop, pipeBottom) {
     let pipePosition = window.innerWidth;
+    let scoreGiven = false;
+
     function animate() {
-        if (isGameOver) {
+        // Check for game over or restart
+        if (isGameOver || isRestarting) {
             pipeTop.remove();
             pipeBottom.remove();
             return;
         }
         if (!isPaused) {
-            pipePosition -= 2; // Speed of pipes
+            pipePosition -= 2;
             pipeTop.style.left = `${pipePosition}px`;
             pipeBottom.style.left = `${pipePosition}px`;
             
-            // Collision detection
-            if (pipePosition < 100 && pipePosition > 40) {
+            // Collision detection - Make sure it works even during restart
+            if (pipePosition < 100 && pipePosition > 40 && !isRestarting) {
                 const witchRect = witch.getBoundingClientRect();
                 const topPipeRect = pipeTop.getBoundingClientRect();
                 const bottomPipeRect = pipeBottom.getBoundingClientRect();
+                
                 // Adjust collision box to be smaller than the witch element
-                const collisionMargin = 40; // Adjust this value to fine-tune the collision box
+                const collisionMargin = 40;
                 const witchCollisionBox = {
                     top: witchRect.top + collisionMargin,
                     bottom: witchRect.bottom - collisionMargin,
                     left: witchRect.left + collisionMargin,
                     right: witchRect.right - collisionMargin
                 };
-                // Check if the witche's collision box intersects with either pipe
-                if (
-                    witchCollisionBox.right > topPipeRect.left && 
+                
+                // Check collision with pipes
+                if (witchCollisionBox.right > topPipeRect.left && 
                     witchCollisionBox.left < topPipeRect.right && 
-                    (
-                        witchCollisionBox.top < topPipeRect.bottom || 
-                        witchCollisionBox.bottom > bottomPipeRect.top
-                    )
-                ) {
+                    (witchCollisionBox.top < topPipeRect.bottom || 
+                     witchCollisionBox.bottom > bottomPipeRect.top)) {
                     const collidedPipeID = pipeTop.getAttribute("data-pipe-id");
                     handleCollision(collidedPipeID);
                 }
             }
-            // Increment score and remove pipes if off-screen
-            if (pipePosition === 40) {
-                // Check if this pipe has a potion
-                const hasPotionChild = pipeTop.querySelector('.potion') !== null;
-                
-                // Only play pipe sound and increment score if there hasn't been a collision
+
+            // Score increment
+            if (pipePosition <= 40 && !scoreGiven && !isRestarting) {
+                scoreGiven = true;
                 if (!collisionCooldown) {
-                    if (!hasPotionChild) {
-                        // Only play pipe sound if there's no potion
-                        pipeSound.currentTime = 0;
-                        pipeSound.play();
-                    }
+                    pipeSound.currentTime = 0;
+                    pipeSound.play();
                     score++;
                     scoreboard.textContent = score;
                 }
             }
+
             if (pipePosition < -60) {
                 pipeTop.remove();
                 pipeBottom.remove();
@@ -508,6 +511,13 @@ document.addEventListener("keydown", (event) => {
 });
 // Add this function before the pause overlay creation
 function restartGame() {
+    isRestarting = true;  // Set flag during restart
+    
+    // Clear the timer interval first
+    if (timerInterval) {
+        clearInterval(timerInterval);
+    }
+    
     // Reset the bat sound flag
     hasPlayedBatSound = false;
     
@@ -568,7 +578,10 @@ function restartGame() {
     backgroundMusic.play();
     
     // Start fresh game with a small delay
-    setTimeout(startGame, 50);
+    setTimeout(() => {
+        isRestarting = false;  // Reset flag after restart
+        startGame();
+    }, 50);
 }
 // Add lives UI
 const livesContainer = document.createElement("div");
