@@ -66,7 +66,7 @@ function showCustomAlert(isWin) {
 }
 // Select game elements
 const gameContainer = document.getElementById("game-container");
-const bird = document.getElementById("bird");
+const witch = document.getElementById("witch");
 const scoreboard = document.getElementById("score");
 const timerDisplay = document.createElement("div");
 let potions = []
@@ -79,7 +79,7 @@ timerDisplay.style.fontSize = "30px";
 timerDisplay.style.fontWeight = "bold";
 timerDisplay.textContent = "60"; // Initial timer value
 gameContainer.appendChild(timerDisplay);
-let birdTop = 250; // Initial bird position
+let witchTop = 250; // Initial witch position
 let gravity = 2; // Gravity effect
 let isGameOver = false;
 let score = 0;
@@ -96,6 +96,7 @@ const potionSound = new Audio('sounds/potion.mp3');
 const winSound = new Audio('sounds/win.mp3');
 const loseSound = new Audio('sounds/lose.mp3');
 const pointLossSound = new Audio('sounds/point-loss.mp3');
+const thunderSound = new Audio('sounds/thunder.mp3');
 startSound.volume = 0.3;
 batSound.volume = 0.2;
 menuSound.volume = 0.3;
@@ -105,14 +106,42 @@ potionSound.volume = 0.3;
 winSound.volume = 0.4;
 loseSound.volume = 0.4;
 pointLossSound.volume = 0.3;
-backgroundMusic.loop = true;
+thunderSound.volume = 0.6;
+thunderSound.loop = true;
+thunderSound.play();
 let hasPlayedBatSound = false;
 function togglePause() {
     isPaused = !isPaused;
     if (isPaused) {
         pauseOverlay.style.display = "flex";
+        // Store current time of all playing sounds and pause them
+        const sounds = [
+            startSound, batSound, menuSound, pipeSound, 
+            potionSound, winSound, loseSound, pointLossSound
+        ];
+        
+        sounds.forEach(sound => {
+            if (!sound.paused && sound.currentTime > 0) {
+                sound.pause();
+                // Store the current time position
+                sound.dataset.pausedAt = sound.currentTime;
+            }
+        });
     } else {
         pauseOverlay.style.display = "none";
+        // Resume all sounds that were playing
+        const sounds = [
+            startSound, batSound, menuSound, pipeSound, 
+            potionSound, winSound, loseSound, pointLossSound
+        ];
+        
+        sounds.forEach(sound => {
+            if (sound.dataset.pausedAt) {
+                sound.currentTime = parseFloat(sound.dataset.pausedAt);
+                sound.play();
+                delete sound.dataset.pausedAt;
+            }
+        });
     }
 }
 document.addEventListener("keydown", (event) => {
@@ -132,7 +161,7 @@ pauseOverlay.style.display = "none";
 pauseOverlay.style.justifyContent = "center";
 pauseOverlay.style.alignItems = "center";
 pauseOverlay.style.flexDirection = "column";
-pauseOverlay.style.zIndex = "9999";
+pauseOverlay.style.zIndex = "10000";
 
 // Create pause title
 const pauseTitle = document.createElement("h2");
@@ -261,15 +290,15 @@ function createPipe() {
                  const potionX = parseInt(potion.style.left) - 2; // Same speed as pipes
                  potion.style.left = `${potionX}px`;
  
-                 // Check for collision with bird
-                 const birdRect = bird.getBoundingClientRect();
+                 // Check for collision with witch
+                 const witchRect = witch.getBoundingClientRect();
                  const potionRect = potion.getBoundingClientRect();
  
                  if (
-                     birdRect.right > potionRect.left &&
-                     birdRect.left < potionRect.right &&
-                     birdRect.bottom > potionRect.top &&
-                     birdRect.top < potionRect.bottom
+                     witchRect.right > potionRect.left &&
+                     witchRect.left < potionRect.right &&
+                     witchRect.bottom > potionRect.top &&
+                     witchRect.top < potionRect.bottom
                  ) {
                      potionSound.currentTime = 0;
                      potionSound.play();
@@ -322,24 +351,24 @@ function movePipes(pipeTop, pipeBottom) {
             
             // Collision detection
             if (pipePosition < 100 && pipePosition > 40) {
-                const birdRect = bird.getBoundingClientRect();
+                const witchRect = witch.getBoundingClientRect();
                 const topPipeRect = pipeTop.getBoundingClientRect();
                 const bottomPipeRect = pipeBottom.getBoundingClientRect();
-                // Adjust collision box to be smaller than the bird element
+                // Adjust collision box to be smaller than the witch element
                 const collisionMargin = 40; // Adjust this value to fine-tune the collision box
-                const birdCollisionBox = {
-                    top: birdRect.top + collisionMargin,
-                    bottom: birdRect.bottom - collisionMargin,
-                    left: birdRect.left + collisionMargin,
-                    right: birdRect.right - collisionMargin
+                const witchCollisionBox = {
+                    top: witchRect.top + collisionMargin,
+                    bottom: witchRect.bottom - collisionMargin,
+                    left: witchRect.left + collisionMargin,
+                    right: witchRect.right - collisionMargin
                 };
-                // Check if the bird's collision box intersects with either pipe
+                // Check if the witche's collision box intersects with either pipe
                 if (
-                    birdCollisionBox.right > topPipeRect.left && 
-                    birdCollisionBox.left < topPipeRect.right && 
+                    witchCollisionBox.right > topPipeRect.left && 
+                    witchCollisionBox.left < topPipeRect.right && 
                     (
-                        birdCollisionBox.top < topPipeRect.bottom || 
-                        birdCollisionBox.bottom > bottomPipeRect.top
+                        witchCollisionBox.top < topPipeRect.bottom || 
+                        witchCollisionBox.bottom > bottomPipeRect.top
                     )
                 ) {
                     const collidedPipeID = pipeTop.getAttribute("data-pipe-id");
@@ -351,14 +380,16 @@ function movePipes(pipeTop, pipeBottom) {
                 // Check if this pipe has a potion
                 const hasPotionChild = pipeTop.querySelector('.potion') !== null;
                 
-                if (!hasPotionChild) {
-                    // Only play pipe sound if there's no potion
-                    pipeSound.currentTime = 0;
-                    pipeSound.play();
+                // Only play pipe sound and increment score if there hasn't been a collision
+                if (!collisionCooldown) {
+                    if (!hasPotionChild) {
+                        // Only play pipe sound if there's no potion
+                        pipeSound.currentTime = 0;
+                        pipeSound.play();
+                    }
+                    score++;
+                    scoreboard.textContent = score;
                 }
-                
-                score++;
-                scoreboard.textContent = score;
             }
             if (pipePosition < -60) {
                 pipeTop.remove();
@@ -370,8 +401,8 @@ function movePipes(pipeTop, pipeBottom) {
     }
     animate();
 }
-// Create flying rockets
-function createRocket() {
+// Create flying bats towards witch
+function createBats() {
     if (isPaused) return;
     
     // Play bat sound only for the first rocket
@@ -387,25 +418,25 @@ function createRocket() {
     rocket.style.left = `${window.innerWidth}px`;
     rocket.style.top = `${rocketPositionY}px`;
     gameContainer.appendChild(rocket);
-    moveRocket(rocket);
+    moveBats(rocket);
 }
-// Move rockets from right to left
-function moveRocket(rocket) {
-    let rocketPositionX = window.innerWidth;
+// Move bats from right to left
+function moveBats(bat) {
+    let batPositionX = window.innerWidth;
     function animate() {
         if (isGameOver) {
-            rocket.remove();
+            bat.remove();
             return;
         }
         if (!isPaused) {
-            rocketPositionX -= 6; // Speed of rockets
-            rocket.style.left = `${rocketPositionX}px`;
-            // Check for collision with the bird
+            batPositionX -= 6; // Speed of bats flying
+            bat.style.left = `${batPositionX}px`;
+            // Check for collision with the witch
             if (
-                rocketPositionX <= 80 && 
-                rocketPositionX >= 50 && 
-                parseInt(rocket.style.top) + 30 >= birdTop &&
-                parseInt(rocket.style.top) <= birdTop + 30
+                batPositionX <= 80 && 
+                batPositionX >= 50 && 
+                parseInt(bat.style.top) + 30 >= witchTop &&
+                parseInt(bat.style.top) <= witchTop + 30
             ) {
                 if (!collisionCooldown) {
                     collisionCooldown = true; // Activate cooldown
@@ -415,9 +446,9 @@ function moveRocket(rocket) {
                     gameOver();
                 }
             }
-            // Remove rocket if off-screen
-            if (rocketPositionX < -30) {
-                rocket.remove();
+            // Remove bats if off-screen
+            if (batPositionX < -30) {
+                bat.remove();
                 return;
             }
         }
@@ -429,6 +460,9 @@ const startButton = document.getElementById('start-button');
 const startScreen = document.getElementById('start-screen');
 // When the start button is clicked, hide the start screen and show the game
 startButton.addEventListener('click', () => {
+    thunderSound.pause();
+    thunderSound.currentTime = 0;
+    
     menuSound.currentTime = 0;
     menuSound.play();
     startSound.currentTime = 0;
@@ -451,10 +485,10 @@ function applyGravity() {
     function animate() {
         if (isGameOver) return;
         if (!isPaused) {
-            birdTop += gravity;
-            bird.style.top = `${birdTop}px`;
-            // Check if bird hits the ground or flies out of bounds
-            if (birdTop >= window.innerHeight - 30 || birdTop <= 0) {
+            witchTop += gravity;
+            witch.style.top = `${witchTop}px`;
+            // Check if thw witch hits the ground or flies out of bounds
+            if (witchTop >= window.innerHeight - 30 || witchTop <= 0) {
                 gameOver();
             }
         }
@@ -462,23 +496,18 @@ function applyGravity() {
     }
     animate();
 }
-// Make the bird jump
+// Make the witch jump
 function flap() {
-    birdTop -= 40; // Jump height
+    witchTop -= 40; // Jump height
 }
-// End the game
-// function gameOver() {
-//     isGameOver = true;
-//     alert(`Game Over! Your Score: ${score}`);
-//     location.reload(); // Reload the game
-// }
+
 // Event listeners for user input
 document.addEventListener("keydown", (event) => {
     if (!isGameOver) {
         // Check for ArrowUp, W, w, or Tab keys
         if (event.key === "ArrowUp" || event.key === "w" || event.key === "W" || event.key === " ") {
             event.preventDefault();
-            flap(); // Bird moves when any of the listed keys are pressed
+            flap(); // the witch moves when any of the listed keys are pressed
         }
     }
 });
@@ -501,7 +530,7 @@ function restartGame() {
     isGameOver = false;
     score = 0;
     lives = 3;
-    birdTop = 250;
+    witchTop = 250;
     timeLeft = 60;
     potions.forEach(potion => potion.remove());
     potions = [];
@@ -516,11 +545,11 @@ function restartGame() {
     pipes.forEach(pipe => pipe.remove());
     
     // Clear existing rockets
-    const rockets = document.querySelectorAll('.flying-object');
-    rockets.forEach(rocket => rocket.remove());
+    const bats = document.querySelectorAll('.flying-object');
+    bats.forEach(bat => bat.remove());
     
-    // Reset bird position
-    bird.style.top = `${birdTop}px`;
+    // Reset witch position
+    witch.style.top = `${witchTop}px`;
     
     // Show game container
     gameContainer.style.display = "block";
@@ -554,7 +583,7 @@ livesContainer.style.top = "15px"; // Below the score
 livesContainer.style.left = "2px";
 livesContainer.style.display = "flex";
 livesContainer.style.gap = "5px"; // Space between hearts
-livesContainer.style.zIndex = '9999';
+livesContainer.style.zIndex = "9998";
 gameContainer.appendChild(livesContainer);
 // Add two hearts to represent lives
 function updateLivesUI(lives) {
@@ -571,7 +600,7 @@ function updateLivesUI(lives) {
 // Variables for lives
 let lives = 3; // Player starts with two lives
 updateLivesUI(lives);
-let collisionCooldown = false; // Tracks if the bird is in a collision cooldown period
+let collisionCooldown = false; // Tracks if the witch is in a collision cooldown period
 function handleCollision(collidedPipeID) {
     if (collisionCooldown) return; // Skip if in cooldown
     collisionCooldown = true; // Activate cooldown
@@ -592,8 +621,8 @@ function gameOver() {
         
         // Then do the rest of the updates
         updateLivesUI(lives);
-        birdTop = 250;
-        bird.style.top = `${birdTop}px`;
+        witchTop = 250;
+        witch.style.top = `${witchTop}px`;
     } else {
         // End the game if no lives are left
         isGameOver = true;
@@ -626,11 +655,11 @@ function startGame() {
     // Generate multiple rockets from right to left
     gameLoop = setInterval(() => {
         if (!isGameOver) {
-            createRocket();
-            setTimeout(createRocket, 500);
-            setTimeout(createRocket, 900);
-            setTimeout(createRocket, 1000);
-            setTimeout(createRocket, 1300);
+            createBats();
+            setTimeout(createBats, 500);
+            setTimeout(createBats, 900);
+            setTimeout(createBats, 1000);
+            setTimeout(createBats, 1300);
         }
     }, 1000);
     
