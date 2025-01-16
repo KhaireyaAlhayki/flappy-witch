@@ -12,47 +12,68 @@ export class PipeManager {
       this.isRestarting = false;
   }
 
-  createPotion(pipeX, gapCenterY) {
-      const potion = document.createElement("div");
-      potion.classList.add("potion");
-      potion.style.position = "absolute";
-      potion.style.left = `${pipeX + 30}px`;
-      potion.style.top = `${gapCenterY - 25}px`;
-      potion.style.width = "50px";
-      potion.style.height = "50px";
-      potion.style.backgroundImage = "url('pictures/potion.png')";
-      potion.style.backgroundSize = "contain";
-      potion.style.backgroundRepeat = "no-repeat";
-      potion.style.zIndex = "5";
-      this.gameContainer.appendChild(potion);
-      this.potions.push(potion);
-
-      this.movePotion(potion);
-      return potion;
+  createCollectible(pipeX, gapCenterY) {
+      const isPotion = Math.random() < 0.5;
+      const collectible = document.createElement("div");
+      collectible.classList.add(isPotion ? "potion" : "poison");
+      collectible.style.position = "absolute";
+      
+      // Randomly choose top or bottom placement
+      const isTop = Math.random() < 0.5;
+      
+      // Place collectible between pipes horizontally
+      collectible.style.left = `${pipeX + 150}px`;
+      
+      if (isTop) {
+          collectible.style.top = "50px";
+      } else {
+          collectible.style.bottom = "50px";
+      }
+      
+      collectible.style.width = "50px";
+      collectible.style.height = "50px";
+      collectible.style.backgroundImage = `url('pictures/${isPotion ? 'potion' : 'poison'}.png')`;
+      collectible.style.backgroundSize = "contain";
+      collectible.style.backgroundRepeat = "no-repeat";
+      collectible.style.zIndex = "5";
+      
+      this.gameContainer.appendChild(collectible);
+      this.potions.push(collectible);
+      this.moveCollectible(collectible, isPotion);
+      return collectible;
   }
 
-  movePotion(potion) {
+  moveCollectible(collectible, isPotion) {
       const animate = () => {
-          if (this.gameState.isGameOver || !potion.parentElement) return;
+          if (this.gameState.isGameOver || !collectible.parentElement) return;
           
           if (!this.gameState.isPaused) {
-              const potionX = parseInt(potion.style.left) - 2;
-              potion.style.left = `${potionX}px`;
+              const collectibleX = parseInt(collectible.style.left) - 2;
+              collectible.style.left = `${collectibleX}px`;
 
               const witchRect = this.witch.getBoundingClientRect();
-              const potionRect = potion.getBoundingClientRect();
+              const collectibleRect = collectible.getBoundingClientRect();
 
-              if (this.checkCollision(witchRect, potionRect)) {
+              if (this.checkCollision(witchRect, collectibleRect)) {
                   this.audio.play('potion');
-                  this.gameState.score += 3;
+                  if (isPotion) {
+                      this.gameState.score += 3;
+                  } else {
+                      this.gameState.score = Math.max(0, this.gameState.score - 3);
+                      if (this.gameState.score <= 0) {
+                          this.gameState.lives = 0;
+                          this.gameState.gameOver();
+                          return;
+                      }
+                  }
                   this.scoreboard.textContent = this.gameState.score;
-                  potion.remove();
-                  this.potions = this.potions.filter(p => p !== potion);
+                  collectible.remove();
+                  this.potions = this.potions.filter(p => p !== collectible);
               }
 
-              if (potionX < -50) {
-                  potion.remove();
-                  this.potions = this.potions.filter(p => p !== potion);
+              if (collectibleX < -50) {
+                  collectible.remove();
+                  this.potions = this.potions.filter(p => p !== collectible);
               }
           }
           requestAnimationFrame(animate);
@@ -81,7 +102,7 @@ export class PipeManager {
       const gapCenterY = pipeHeight + (pipeGap / 2);
 
       if (Math.random() < 0.3) {
-          this.createPotion(window.innerWidth, gapCenterY);
+          this.createCollectible(window.innerWidth, gapCenterY);
       }
 
       pipeTop.style.height = pipeHeight + "px";
