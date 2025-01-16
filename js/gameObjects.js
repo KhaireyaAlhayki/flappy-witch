@@ -10,6 +10,7 @@ export class PipeManager {
       this.lastPipeX = window.innerWidth;
       this.potions = [];
       this.isRestarting = false;
+      this.collectibleAnimations = [];
   }
 
   createCollectible(pipeX, gapCenterY) {
@@ -45,7 +46,10 @@ export class PipeManager {
 
   moveCollectible(collectible, isPotion) {
       const animate = () => {
-          if (this.gameState.isGameOver || !collectible.parentElement) return;
+          if (this.gameState.isGameOver || !collectible.parentElement) {
+              this.collectibleAnimations = this.collectibleAnimations.filter(a => a !== animate);
+              return;
+          }
           
           if (!this.gameState.isPaused) {
               const collectibleX = parseInt(collectible.style.left) - 2;
@@ -54,8 +58,20 @@ export class PipeManager {
               const witchRect = this.witch.getBoundingClientRect();
               const collectibleRect = collectible.getBoundingClientRect();
 
-              if (this.checkCollision(witchRect, collectibleRect)) {
-                  this.audio.play('potion');
+              // Add collision margin for more precise collision
+              const collisionMargin = 15;  // Smaller margin for more precise collision
+              const witchCollisionBox = {
+                  top: witchRect.top + collisionMargin,
+                  bottom: witchRect.bottom - collisionMargin,
+                  left: witchRect.left + collisionMargin,
+                  right: witchRect.right - collisionMargin
+              };
+
+              // Use more precise collision detection
+              if (this.checkCollision(witchCollisionBox, collectibleRect)) {
+                  // Play different sound based on type
+                  this.audio.play(isPotion ? 'potion' : 'poison');
+                  
                   if (isPotion) {
                       this.gameState.score += 3;
                   } else {
@@ -74,10 +90,14 @@ export class PipeManager {
               if (collectibleX < -50) {
                   collectible.remove();
                   this.potions = this.potions.filter(p => p !== collectible);
+                  this.collectibleAnimations = this.collectibleAnimations.filter(a => a !== animate);
+                  return;
               }
           }
           requestAnimationFrame(animate);
       };
+      
+      this.collectibleAnimations.push(animate);
       animate();
   }
 
@@ -195,6 +215,20 @@ export class PipeManager {
               rect1.left < rect2.right &&
               rect1.bottom > rect2.top &&
               rect1.top < rect2.bottom);
+  }
+
+  clearCollectibles() {
+      this.collectibleAnimations.forEach(animate => {
+          cancelAnimationFrame(animate);
+      });
+      this.collectibleAnimations = [];
+      
+      this.potions.forEach(potion => {
+          if (potion.parentElement) {
+              potion.remove();
+          }
+      });
+      this.potions = [];
   }
 }
 
