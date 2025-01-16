@@ -57,12 +57,13 @@ class Game {
         this.livesContainer = livesContainer;
         this.updateLivesUI = updateLivesUI;
         this.gameContainer.appendChild(livesContainer);
+        //calls update function with current lives
         this.updateLivesUI(this.lives);
 
         // Setup event listeners
         this.setupEventListeners();
 
-        // Start thunder sound
+        // thunder sound plays as soon as the game loads
         AudioManager.play('thunder');
 
         this.isRestarting = false;
@@ -74,10 +75,14 @@ class Game {
             AudioManager.play('menu');
             AudioManager.play('start');
             
+            //Fade out start screen
             this.startScreen.style.opacity = 0;
+            // Makes game container visible once starting the game
             this.gameContainer.style.display = 'block';
+            // Makes game container fully visible
             this.gameContainer.style.opacity = 1;
             
+            //After 0.5 seconds start screen is completely removed from view and the game starts
             setTimeout(() => {
                 this.startScreen.style.display = 'none';
                 this.startGame();
@@ -177,8 +182,9 @@ class Game {
                     this.checkWinCondition();
                 }
             }
-        }, 1000);
+        }, 1000); //run timer every 1000 milliseconds (1 second)
 
+        // to add the timer interval to the gameIntervals array
         this.gameIntervals.push(this.timerInterval);
     }
 
@@ -240,6 +246,8 @@ class Game {
         this.isRestarting = true;
         this.pipeManager.isRestarting = true;
         
+        this.pipeManager.clearCollectibles();
+        
         this.batManager.hasPlayedBatSound = false;
         
         // Clear all intervals and animations
@@ -262,8 +270,8 @@ class Game {
         this.timerDisplay.textContent = "60";
         this.updateLivesUI(this.lives);
         
-        // Clear game objects
-        document.querySelectorAll('.pipe, .flying-object, .potion').forEach(el => el.remove());
+        // Clear game objects - add poison class to selector
+        document.querySelectorAll('.pipe, .flying-object, .potion, .poison').forEach(el => el.remove());
         
         // Reset witch position
         this.witch.style.top = `${this.witchTop}px`;
