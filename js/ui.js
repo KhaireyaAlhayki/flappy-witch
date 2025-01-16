@@ -66,15 +66,15 @@ export function createCustomAlert(gameState, AudioManager, restartGame) {
       if (isWin) {
           const medal = document.createElement("img");
           medal.style.width = "150px";
-          medal.style.height = "150px";
+          medal.style.height = "200px";
           medal.style.position = "absolute";
           medal.style.right = "-180px";
-          medal.style.top = "-80px";
+          medal.style.top = "-130px";
           
           // Choose medal based on score
-          if (gameState.score > 43) {
+          if (gameState.score > 35) {
               medal.src = "pictures/gold.png";
-          } else if (gameState.score > 28) {
+          } else if (gameState.score > 25) {
               medal.src = "pictures/silver.png";
           } else if (gameState.score >= 0) {
               medal.src = "pictures/bronze.png";
