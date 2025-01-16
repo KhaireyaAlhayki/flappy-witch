@@ -1,3 +1,4 @@
+
 // Create custom alert elements
 const customAlert = document.createElement("div");
 customAlert.id = "custom-alert";
@@ -342,7 +343,6 @@ function createPipe() {
 function movePipes(pipeTop, pipeBottom) {
     let pipePosition = window.innerWidth;
     let scoreGiven = false;
-
     function animate() {
         // Check for game over or restart
         if (isGameOver || isRestarting) {
@@ -379,7 +379,6 @@ function movePipes(pipeTop, pipeBottom) {
                     handleCollision(collidedPipeID);
                 }
             }
-
             // Score increment
             if (pipePosition <= 40 && !scoreGiven && !isRestarting) {
                 scoreGiven = true;
@@ -390,7 +389,6 @@ function movePipes(pipeTop, pipeBottom) {
                     scoreboard.textContent = score;
                 }
             }
-
             if (pipePosition < -60) {
                 pipeTop.remove();
                 pipeBottom.remove();
